@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import axios from 'axios';
+
 import { useEffect, useState } from 'react';
 import { 
   Activity, 
@@ -150,30 +150,30 @@ function MetricDetailModal({ metricId, currentValue, onClose }: MetricDetailModa
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div 
-        className="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] shadow-2xl flex flex-col overflow-hidden"
+        className="bg-white dark:bg-gray-900 rounded-3xl max-w-2xl w-full max-h-[85vh] shadow-2xl flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={`flex-shrink-0 bg-${metric.color}-50 border-b border-${metric.color}-100 p-6 rounded-t-3xl`}>
+        <div className={`flex-shrink-0 bg-${metric.color}-50 dark:bg-${metric.color}-900/30 border-b border-${metric.color}-100 dark:border-gray-700 p-6 rounded-t-3xl`}>
           <div className="flex justify-between items-start">
             <div className="flex items-center gap-3">
-              <div className={`p-2 bg-${metric.color}-100 rounded-xl text-${metric.color}-600`}>
+              <div className={`p-2 bg-${metric.color}-100 dark:bg-${metric.color}-900/40 rounded-xl text-${metric.color}-600 dark:text-${metric.color}-400`}>
                 {renderIcon(metric.icon)}
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-slate-900">{metric.name}</h2>
-                <p className="text-sm text-slate-500 mt-1">{metric.longDescription}</p>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{metric.name}</h2>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{metric.longDescription}</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-white/50 rounded-full transition-colors">
-              <X className="w-5 h-5 text-slate-500" />
+            <button onClick={onClose} className="p-2 hover:bg-white/50 dark:hover:bg-black/20 rounded-full transition-colors">
+              <X className="w-5 h-5 text-slate-500 dark:text-slate-400" />
             </button>
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto custom-scrollbar">
           <div className="p-6 space-y-6">
-            <div className="bg-slate-50 rounded-2xl p-4 text-center">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Your Current Score</p>
+            <div className="bg-slate-50 dark:bg-gray-800 rounded-2xl p-4 text-center">
+              <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Your Current Score</p>
               {currentValue !== null ? (
                 <>
                   <p className={`text-5xl font-black ${getStatusColor()} mt-2`}>
@@ -184,63 +184,63 @@ function MetricDetailModal({ metricId, currentValue, onClose }: MetricDetailModa
                   </p>
                 </>
               ) : (
-                <p className="text-slate-400 mt-2">No data yet. Complete more quizzes!</p>
+                <p className="text-slate-400 dark:text-slate-500 mt-2">No data yet. Complete more quizzes!</p>
               )}
             </div>
 
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <BookOpen className="w-4 h-4 text-indigo-500" />
-                <h3 className="font-bold text-slate-900 uppercase text-xs tracking-wider">What It Means</h3>
+                <BookOpen className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
+                <h3 className="font-bold text-slate-900 dark:text-white uppercase text-xs tracking-wider">What It Means</h3>
               </div>
-              <p className="text-sm text-slate-600 leading-relaxed">{metric.longDescription}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{metric.longDescription}</p>
             </div>
 
-            <div className="bg-slate-50 rounded-2xl p-4">
+            <div className="bg-slate-50 dark:bg-gray-800 rounded-2xl p-4">
               <div className="flex items-center gap-2 mb-3">
-                <Calculator className="w-4 h-4 text-indigo-500" />
-                <h3 className="font-bold text-slate-900 uppercase text-xs tracking-wider">How It's Calculated</h3>
+                <Calculator className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
+                <h3 className="font-bold text-slate-900 dark:text-white uppercase text-xs tracking-wider">How It's Calculated</h3>
               </div>
-              <p className="text-sm text-slate-600">{metric.calculation}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">{metric.calculation}</p>
             </div>
 
-            <div className="bg-indigo-50 rounded-2xl p-4">
+            <div className="bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl p-4">
               <div className="flex items-center gap-2 mb-3">
-                <Lightbulb className="w-4 h-4 text-indigo-600" />
-                <h3 className="font-bold text-indigo-900 uppercase text-xs tracking-wider">Real Example</h3>
+                <Lightbulb className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <h3 className="font-bold text-indigo-900 dark:text-indigo-200 uppercase text-xs tracking-wider">Real Example</h3>
               </div>
-              <p className="text-sm text-indigo-800">{metric.example}</p>
+              <p className="text-sm text-indigo-800 dark:text-indigo-300">{metric.example}</p>
             </div>
 
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <TrendingUp className="w-4 h-4 text-slate-500" />
-                <h3 className="font-bold text-slate-900 uppercase text-xs tracking-wider">Score Guide</h3>
+                <TrendingUp className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                <h3 className="font-bold text-slate-900 dark:text-white uppercase text-xs tracking-wider">Score Guide</h3>
               </div>
               <div className="space-y-2 text-sm">
-                <div className="flex justify-between items-center p-2 bg-emerald-50 rounded-xl">
-                  <span className="font-medium text-emerald-700">80-100%</span>
-                  <span className="text-emerald-600">{metric.interpretation.high}</span>
+                <div className="flex justify-between items-center p-2 bg-emerald-50 dark:bg-emerald-900/30 rounded-xl">
+                  <span className="font-medium text-emerald-700 dark:text-emerald-300">80-100%</span>
+                  <span className="text-emerald-600 dark:text-emerald-400">{metric.interpretation.high}</span>
                 </div>
-                <div className="flex justify-between items-center p-2 bg-blue-50 rounded-xl">
-                  <span className="font-medium text-blue-700">60-79%</span>
-                  <span className="text-blue-600">{metric.interpretation.medium}</span>
+                <div className="flex justify-between items-center p-2 bg-blue-50 dark:bg-blue-900/30 rounded-xl">
+                  <span className="font-medium text-blue-700 dark:text-blue-300">60-79%</span>
+                  <span className="text-blue-600 dark:text-blue-400">{metric.interpretation.medium}</span>
                 </div>
-                <div className="flex justify-between items-center p-2 bg-amber-50 rounded-xl">
-                  <span className="font-medium text-amber-700">0-59%</span>
-                  <span className="text-amber-600">{metric.interpretation.low}</span>
+                <div className="flex justify-between items-center p-2 bg-amber-50 dark:bg-amber-900/30 rounded-xl">
+                  <span className="font-medium text-amber-700 dark:text-amber-300">0-59%</span>
+                  <span className="text-amber-600 dark:text-amber-400">{metric.interpretation.low}</span>
                 </div>
               </div>
             </div>
 
-            <div className="bg-amber-50 rounded-2xl p-4">
+            <div className="bg-amber-50 dark:bg-amber-900/30 rounded-2xl p-4">
               <div className="flex items-center gap-2 mb-3">
-                <TrendingUp className="w-4 h-4 text-amber-600" />
-                <h3 className="font-bold text-amber-900 uppercase text-xs tracking-wider">How to Improve</h3>
+                <TrendingUp className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                <h3 className="font-bold text-amber-900 dark:text-amber-300 uppercase text-xs tracking-wider">How to Improve</h3>
               </div>
               <ul className="space-y-2">
                 {metric.howToImprove.map((tip, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-sm text-amber-800">
+                  <li key={idx} className="flex items-start gap-2 text-sm text-amber-800 dark:text-amber-200">
                     <span className="text-amber-500">•</span>
                     {tip}
                   </li>
@@ -250,7 +250,7 @@ function MetricDetailModal({ metricId, currentValue, onClose }: MetricDetailModa
           </div>
         </div>
 
-        <div className="flex-shrink-0 border-t border-slate-100 p-4 bg-slate-50 rounded-b-3xl">
+        <div className="flex-shrink-0 border-t border-slate-100 dark:border-gray-700 p-4 bg-slate-50 dark:bg-gray-800 rounded-b-3xl">
           <button onClick={onClose} className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-colors text-sm">
             Got it
           </button>
@@ -276,15 +276,15 @@ function BentoCardWithMenu({ children, className = "", metricId, onInfoClick }: 
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`bg-white border border-slate-200 rounded-[2.5rem] p-6 shadow-sm relative group ${className}`}
+      className={`bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-[2.5rem] p-6 shadow-sm relative group ${className}`}
     >
       {metricId && onInfoClick && (
         <button
           onClick={() => onInfoClick(metricId)}
-          className="absolute top-4 right-4 p-1.5 rounded-full bg-white border border-slate-200 opacity-0 group-hover:opacity-100 transition-all hover:bg-slate-50 z-10"
+          className="absolute top-4 right-4 p-1.5 rounded-full bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 opacity-0 group-hover:opacity-100 transition-all hover:bg-slate-50 dark:hover:bg-gray-800 z-10"
           title="Learn about this metric"
         >
-          <MoreHorizontal className="w-4 h-4 text-slate-500" />
+          <MoreHorizontal className="w-4 h-4 text-slate-500 dark:text-slate-400" />
         </button>
       )}
       {children}
@@ -319,16 +319,15 @@ export default function StudentStatusDashboard() {
           'Content-Type': 'application/json'
         };
 
-        const API_BASE = import.meta.env.VITE_API_URL || '/api';
+        const [stateRes, interRes] = await Promise.all([
+          fetch(`${API_BASE}/api/students/learning-state`, { headers }),
+          fetch(`${API_BASE}/api/students/interventions`, { headers })
+        ]);
 
-      const [stateRes, interRes] = await Promise.all([
-        axios.get(`${API_BASE}/students/learning-state`, { headers }),
-        axios.get(`${API_BASE}/students/interventions`, { headers })
-      ]);
+        if (!stateRes.ok || !interRes.ok) throw new Error('API connection failed');
 
-      // No .ok check needed – axios throws on error status
-      const stateData = stateRes.data;
-      const interData = interRes.data;
+        const stateData = await stateRes.json();
+        const interData = await interRes.json();
 
         setData(stateData);
         setInterventions(interData);
@@ -388,7 +387,7 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
         e.stopPropagation();
         onInfoClick(metricId);
       }}
-      className="inline-flex items-center justify-center w-4 h-4 ml-1.5 rounded-full bg-slate-200 hover:bg-indigo-200 text-slate-500 hover:text-indigo-600 transition-all"
+      className="inline-flex items-center justify-center w-4 h-4 ml-1.5 rounded-full bg-slate-200 dark:bg-gray-700 hover:bg-indigo-200 dark:hover:bg-indigo-900/50 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all"
       title="Learn more"
     >
       <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -400,24 +399,24 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
   );
 }
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans p-6 md:p-10">
+    <div className="min-h-screen bg-slate-50 dark:bg-gray-900 text-slate-900 dark:text-white font-sans p-6 md:p-10">
       <div className="max-w-7xl mx-auto space-y-8">
         
         {/* Header */}
         <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-black tracking-tight flex items-center gap-3 text-slate-900">
-              <Brain className="w-8 h-8 text-indigo-600" />
+            <h1 className="text-3xl font-black tracking-tight flex items-center gap-3 text-slate-900 dark:text-white">
+              <Brain className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
               Student Diagnostic Hub
             </h1>
-            <p className="text-slate-500 font-medium text-sm mt-1">
+            <p className="text-slate-500 dark:text-slate-400 font-medium text-sm mt-1">
               Data synchronized with your ASP.NET Backend
             </p>
           </div>
-          <div className="flex items-center gap-3 bg-white p-2 px-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div className="flex items-center gap-3 bg-white dark:bg-gray-800 p-2 px-4 rounded-2xl border border-slate-200 dark:border-gray-700 shadow-sm">
             <div className="flex flex-col">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Active_Session</span>
-              <span className="text-xs font-mono font-bold text-indigo-600">{data?.studentId ?? 'NO_SESSION'}</span>
+              <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Active_Session</span>
+              <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">{data?.studentId ?? 'NO_SESSION'}</span>
             </div>
           </div>
         </header>
@@ -436,12 +435,12 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
               <StatusBadge status={data?.status ?? 'OnTrack'} />
             </div>
             <div className="mt-4">
-              <div className="text-7xl font-black tracking-tighter text-slate-900 leading-none">
-                {Math.round(data.computedSignals.riskScore * 100)}<span className="text-2xl text-slate-300 ml-1">%</span>
+              <div className="text-7xl font-black tracking-tighter text-slate-900 dark:text-white leading-none">
+                {Math.round(data.computedSignals.riskScore * 100)}<span className="text-2xl text-slate-300 dark:text-slate-600 ml-1">%</span>
               </div>
-              <p className="text-sm font-bold text-slate-500 mt-2 uppercase tracking-tight">System Risk Index</p>
+              <p className="text-sm font-bold text-slate-500 dark:text-slate-400 mt-2 uppercase tracking-tight">System Risk Index</p>
             </div>
-            <div className="flex gap-2 mt-4 pt-4 border-t border-slate-100">
+            <div className="flex gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-gray-700">
               <Indicator label="Velocity" value={data.computedSignals.velocity} />
               <Indicator label="Stability" value={data.computedSignals.stability} />
             </div>
@@ -462,7 +461,7 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
           <span className="text-white/60">Consistency</span>
           <InfoButton metricId="consistency" onInfoClick={handleInfoClick} />
         </div>
-        <span className="text-white">{Math.round(normalizeDecimal(data?.behavior?.consistency) * 100)}%</span>
+        <span className="text-white">{Math.round(normalizeDecimal(data?.behavior?.consistency))}%</span>
       </div>
       <div className="h-2 rounded-full overflow-hidden bg-white/20">
         <div className="h-full rounded-full bg-white" style={{ width: `${Math.round(normalizeDecimal(data?.behavior?.consistency) * 100)}%` }} />
@@ -511,7 +510,7 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
           {/* Mastery Card - Fixed */}
        {/* Mastery Card - WITH INFO BUTTON (NO three-dot menu) */}
 {/* Mastery Card - WITH INFO BUTTON */}
-<div className="md:col-span-3 md:row-span-1 bg-white rounded-[2.5rem] p-6 shadow-sm flex flex-col justify-center gap-1">
+<div className="md:col-span-3 md:row-span-1 bg-white dark:bg-gray-900 rounded-[2.5rem] p-6 shadow-sm flex flex-col justify-center gap-1">
   <div className="flex items-center justify-between">
     <Label text="DOMAIN MASTERY" />
     <InfoButton metricId="mastery" onInfoClick={handleInfoClick} />
@@ -522,7 +521,7 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
     </span>
     <TrendingUp className="w-5 h-5 text-emerald-500" />
   </div>
-  <p className="text-[10px] text-slate-400 mt-1">Weighted average score</p>
+  <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">Weighted average score</p>
 </div>
 
           {/* Quick Stats Card - Fixed */}
@@ -568,17 +567,17 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {interventions?.recommendations?.map((rec, i) => (
-                <div key={i} className="flex items-center justify-between p-4 bg-slate-50 border border-slate-100 rounded-2xl group hover:border-indigo-200 transition-colors">
+                <div key={i} className="flex items-center justify-between p-4 bg-slate-50 dark:bg-gray-800 border border-slate-100 dark:border-gray-700 rounded-2xl group hover:border-indigo-200 dark:hover:border-indigo-700 transition-colors">
                   <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center font-black text-xs text-slate-400">
+                    <div className="w-10 h-10 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-xl flex items-center justify-center font-black text-xs text-slate-400 dark:text-slate-500">
                       0{rec.priority}
                     </div>
                     <div>
-                      <p className="text-xs font-black text-slate-900 uppercase tracking-tight">{rec.type}</p>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase">{rec.topic}</p>
+                      <p className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-tight">{rec.type}</p>
+                      <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">{rec.topic}</p>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-300" />
+                  <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600" />
                 </div>
               ))}
               {(!interventions?.recommendations || interventions.recommendations.length === 0) && (
@@ -592,14 +591,14 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
 
           {/* Critical Signals Card - FIXED with all 4 items */}
          {/* Critical Signals Card - WITH INDIVIDUAL INFO BUTTONS */}
-<div className="md:col-span-4 md:row-span-2 flex flex-col gap-3 bg-white border border-slate-200 rounded-[2.5rem] p-6 shadow-sm">
+<div className="md:col-span-4 md:row-span-2 flex flex-col gap-3 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-[2.5rem] p-6 shadow-sm">
   <div className="flex items-center justify-between mb-2">
     <Label text="CRITICAL SIGNALS" />
   </div>
 
   {/* Consistency Gap Signal */}
   <div className={`flex items-center justify-between p-3 rounded-2xl border transition-all ${
-    interventions?.signals?.lowConsistency ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-100'
+    interventions?.signals?.lowConsistency ? 'bg-rose-50 dark:bg-rose-900/30 border-rose-200 dark:border-rose-800' : 'bg-slate-50 dark:bg-gray-800 border-slate-100 dark:border-gray-700'
   }`}>
     <div className="flex items-center gap-2">
       {interventions?.signals?.lowConsistency ? (
@@ -608,15 +607,15 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
         <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
       )}
       <span className={`text-[11px] font-bold uppercase tracking-tight ${
-        interventions?.signals?.lowConsistency ? 'text-rose-700' : 'text-slate-600'
+        interventions?.signals?.lowConsistency ? 'text-rose-700 dark:text-rose-300' : 'text-slate-600 dark:text-slate-300'
       }`}>
         Consistency Gap
       </span>
       <InfoButton metricId="consistency" onInfoClick={handleInfoClick} />
     </div>
     <div className="flex items-center gap-2">
-      <span className={`text-xs font-bold ${interventions?.signals?.lowConsistency ? 'text-rose-600' : 'text-slate-500'}`}>
-        {formatPercentage(data?.behavior?.consistency)}%
+      <span className={`text-xs font-bold ${interventions?.signals?.lowConsistency ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'}`}>
+        {Math.round(data?.behavior?.consistency)}%  
       </span>
       <div className={`w-2 h-2 rounded-full ${interventions?.signals?.lowConsistency ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500'}`} />
     </div>
@@ -624,7 +623,7 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
 
   {/* Response Latency Signal */}
   <div className={`flex items-center justify-between p-3 rounded-2xl border transition-all ${
-    interventions?.signals?.slowResponse ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-100'
+    interventions?.signals?.slowResponse ? 'bg-rose-50 dark:bg-rose-900/30 border-rose-200 dark:border-rose-800' : 'bg-slate-50 dark:bg-gray-800 border-slate-100 dark:border-gray-700'
   }`}>
     <div className="flex items-center gap-2">
       {interventions?.signals?.slowResponse ? (
@@ -633,14 +632,14 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
         <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
       )}
       <span className={`text-[11px] font-bold uppercase tracking-tight ${
-        interventions?.signals?.slowResponse ? 'text-rose-700' : 'text-slate-600'
+        interventions?.signals?.slowResponse ? 'text-rose-700 dark:text-rose-300' : 'text-slate-600 dark:text-slate-300'
       }`}>
         Response Latency
       </span>
       <InfoButton metricId="responseTime" onInfoClick={handleInfoClick} />
     </div>
     <div className="flex items-center gap-2">
-      <span className={`text-xs font-bold ${interventions?.signals?.slowResponse ? 'text-rose-600' : 'text-slate-500'}`}>
+      <span className={`text-xs font-bold ${interventions?.signals?.slowResponse ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'}`}>
         {data?.behavior?.avgResponseTimeSeconds ?? 0}s
       </span>
       <div className={`w-2 h-2 rounded-full ${interventions?.signals?.slowResponse ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500'}`} />
@@ -649,7 +648,7 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
 
   {/* Mastery Floor Signal */}
   <div className={`flex items-center justify-between p-3 rounded-2xl border transition-all ${
-    interventions?.signals?.lowMastery ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-100'
+    interventions?.signals?.lowMastery ? 'bg-rose-50 dark:bg-rose-900/30 border-rose-200 dark:border-rose-800' : 'bg-slate-50 dark:bg-gray-800 border-slate-100 dark:border-gray-700'
   }`}>
     <div className="flex items-center gap-2">
       {interventions?.signals?.lowMastery ? (
@@ -658,14 +657,14 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
         <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
       )}
       <span className={`text-[11px] font-bold uppercase tracking-tight ${
-        interventions?.signals?.lowMastery ? 'text-rose-700' : 'text-slate-600'
+        interventions?.signals?.lowMastery ? 'text-rose-700 dark:text-rose-300' : 'text-slate-600 dark:text-slate-300'
       }`}>
         Mastery Floor
       </span>
       <InfoButton metricId="mastery" onInfoClick={handleInfoClick} />
     </div>
     <div className="flex items-center gap-2">
-      <span className={`text-xs font-bold ${interventions?.signals?.lowMastery ? 'text-rose-600' : 'text-slate-500'}`}>
+      <span className={`text-xs font-bold ${interventions?.signals?.lowMastery ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'}`}>
         {formatPercentage(data?.progress?.overallMasteryPercent)}%
       </span>
       <div className={`w-2 h-2 rounded-full ${interventions?.signals?.lowMastery ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500'}`} />
@@ -674,7 +673,7 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
 
   {/* Accuracy Alert Signal */}
   <div className={`flex items-center justify-between p-3 rounded-2xl border transition-all ${
-    (data?.behavior?.accuracy ?? 0) < 0.6 ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-100'
+    (data?.behavior?.accuracy ?? 0) < 0.6 ? 'bg-rose-50 dark:bg-rose-900/30 border-rose-200 dark:border-rose-800' : 'bg-slate-50 dark:bg-gray-800 border-slate-100 dark:border-gray-700'
   }`}>
     <div className="flex items-center gap-2">
       {(data?.behavior?.accuracy ?? 0) < 0.6 ? (
@@ -683,14 +682,14 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
         <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
       )}
       <span className={`text-[11px] font-bold uppercase tracking-tight ${
-        (data?.behavior?.accuracy ?? 0) < 0.6 ? 'text-rose-700' : 'text-slate-600'
+        (data?.behavior?.accuracy ?? 0) < 0.6 ? 'text-rose-700 dark:text-rose-300' : 'text-slate-600 dark:text-slate-300'
       }`}>
         Accuracy Alert
       </span>
       <InfoButton metricId="accuracy" onInfoClick={handleInfoClick} />
     </div>
     <div className="flex items-center gap-2">
-      <span className={`text-xs font-bold ${(data?.behavior?.accuracy ?? 0) < 0.6 ? 'text-rose-600' : 'text-slate-500'}`}>
+      <span className={`text-xs font-bold ${(data?.behavior?.accuracy ?? 0) < 0.6 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'}`}>
         {formatPercentage(data?.behavior?.accuracy)}%
       </span>
       <div className={`w-2 h-2 rounded-full ${(data?.behavior?.accuracy ?? 0) < 0.6 ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500'}`} />
@@ -698,22 +697,22 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
   </div>
 
   {/* Improvement Rate Footer */}
-  <div className="mt-auto p-4 bg-indigo-50 border border-indigo-100 rounded-2xl">
+  <div className="mt-auto p-4 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800 rounded-2xl">
     <div className="flex items-center justify-between mb-1">
-      <p className="text-[10px] font-bold text-indigo-600 uppercase">Improvement Rate</p>
+      <p className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase">Improvement Rate</p>
       <InfoButton metricId="improvement" onInfoClick={handleInfoClick} />
     </div>
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2">
-        <TrendingUp className="w-4 h-4 text-indigo-500" />
-        <span className="text-lg font-bold text-indigo-700">
+        <TrendingUp className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
+        <span className="text-lg font-bold text-indigo-700 dark:text-indigo-300">
           {data?.progress?.improvementRatePerDay?.toFixed(1) ?? 0}%/day
         </span>
       </div>
       <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${
-        (data?.progress?.improvementRatePerDay ?? 0) > 2 ? 'bg-emerald-100 text-emerald-700' :
-        (data?.progress?.improvementRatePerDay ?? 0) > 1 ? 'bg-blue-100 text-blue-700' :
-        'bg-amber-100 text-amber-700'
+        (data?.progress?.improvementRatePerDay ?? 0) > 2 ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300' :
+        (data?.progress?.improvementRatePerDay ?? 0) > 1 ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300' :
+        'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
       }`}>
         {(data?.progress?.improvementRatePerDay ?? 0) > 2 ? 'Fast' :
          (data?.progress?.improvementRatePerDay ?? 0) > 1 ? 'Moderate' : 'Slow'}
@@ -742,14 +741,14 @@ function InfoButton({ metricId, onInfoClick }: { metricId: string; onInfoClick: 
 // =====================================================
 
 function Label({ text, className = "" }: { text: string; className?: string }) {
-  return <span className={`text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 block ${className}`}>{text}</span>;
+  return <span className={`text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500 block ${className}`}>{text}</span>;
 }
 
 function StatusBadge({ status }: { status: LearningState['status'] }) {
   const configs = {
-    OnTrack: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-    AtRisk: 'bg-amber-100 text-amber-700 border-amber-200',
-    HighRisk: 'bg-rose-100 text-rose-700 border-rose-200',
+    OnTrack: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-700',
+    AtRisk: 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-700',
+    HighRisk: 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-700',
   };
   return (
     <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border uppercase tracking-wider ${configs[status]}`}>
@@ -760,30 +759,30 @@ function StatusBadge({ status }: { status: LearningState['status'] }) {
 
 function Indicator({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex-1 bg-slate-50 p-3 rounded-2xl border border-slate-100">
-      <p className="text-[8px] font-bold text-slate-400 uppercase mb-1">{label}</p>
-      <p className="text-xs font-black text-slate-800 uppercase tracking-tight">{value}</p>
+    <div className="flex-1 bg-slate-50 dark:bg-gray-800 p-3 rounded-2xl border border-slate-100 dark:border-gray-700">
+      <p className="text-[8px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">{label}</p>
+      <p className="text-xs font-black text-slate-800 dark:text-gray-200 uppercase tracking-tight">{value}</p>
     </div>
   );
 }
 
 function LoadingSpinner() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50">
-      <Activity className="w-10 h-10 text-indigo-600 animate-spin" />
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-gray-900">
+      <Activity className="w-10 h-10 text-indigo-600 dark:text-indigo-400 animate-spin" />
     </div>
   );
 }
 
 function ErrorView({ message }: { message: string }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6 text-center">
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-gray-900 p-6 text-center">
       <div className="max-w-md">
         <AlertCircle className="w-12 h-12 text-rose-500 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-slate-900 mb-2">Sync Error</h2>
-        <p className="text-slate-500 text-sm mb-6">{message}</p>
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Sync Error</h2>
+        <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">{message}</p>
         <button onClick={() => window.location.reload()} className="px-6 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold uppercase">Retry</button>
       </div>
     </div>
-)
+  )
 }

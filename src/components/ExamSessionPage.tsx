@@ -6,7 +6,7 @@ import ExamSession from './ExamSession';
 const ExamSessionPage: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { sessionId, mode } = location.state || {};
+  const { sessionId, mode, attemptNumber } = location.state || {};
 
   if (!sessionId || !mode) {
     // Redirect to dashboard if no session data

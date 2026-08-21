@@ -2,7 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bug, X, ExternalLink, RefreshCw, Grid3X3 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import BentoSelection from './BentoSelection';
+
+interface BentoSelectionProps {
+  onSelect: (textbook: any, chapter: any, section: any) => void;
+  onClose: () => void;
+}
+
+const BentoSelection: React.FC<BentoSelectionProps> = () => null;
 
 const DevMenu: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -64,8 +70,8 @@ const DevMenu: React.FC = () => {
   ];
 
   const newComponents = [
-    { name: 'Study Hub V2 (PDF)', path: '/study-v2/GR12BIOLOGY', color: 'bg-indigo-100 text-indigo-600' },
-    { name: 'Chat Hub V2 (Socket)', path: '/chat-v2', color: 'bg-emerald-100 text-emerald-600' },
+    { name: 'Study Hub V2 (PDF)', path: '/study-v2/GR12BIOLOGY', color: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400' },
+    { name: 'Chat Hub V2 (Socket)', path: '/chat-v2', color: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' },
   ];
 
   const handleBentoSelect = (textbook: any, chapter: any, section: any) => {
@@ -101,7 +107,7 @@ const DevMenu: React.FC = () => {
 
             {/* General Pages */}
             <div>
-              <h4 className="text-sm font-semibold text-gray-500 mb-2">GENERAL</h4>
+              <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2">GENERAL</h4>
               
               {!user && (
                 <button
@@ -119,14 +125,14 @@ const DevMenu: React.FC = () => {
                   className="w-full text-left px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl flex justify-between items-center"
                 >
                   {p.name}
-                  <ExternalLink size={16} className="text-gray-400" />
+                  <ExternalLink size={16} className="text-gray-400 dark:text-gray-500" />
                 </button>
               ))}
             </div>
 
             {/* Exam Pages */}
             <div>
-              <h4 className="text-sm font-semibold text-gray-500 mb-2">EXAM PAGES</h4>
+              <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2">EXAM PAGES</h4>
               {examPages.map(p => (
                 <button
                   key={p.path}
@@ -134,14 +140,14 @@ const DevMenu: React.FC = () => {
                   className="w-full text-left px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl flex justify-between items-center"
                 >
                   {p.name}
-                  <ExternalLink size={16} className="text-gray-400" />
+                  <ExternalLink size={16} className="text-gray-400 dark:text-gray-500" />
                 </button>
               ))}
             </div>
 
             {/* New Components (Under Construction) */}
             <div>
-              <h4 className="text-sm font-semibold text-gray-500 mb-2">NEW COMPONENTS (DEV)</h4>
+              <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2">NEW COMPONENTS (DEV)</h4>
               <div className="space-y-2">
                 {newComponents.map(p => (
                   <button
@@ -150,17 +156,17 @@ const DevMenu: React.FC = () => {
                     className="w-full text-left px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl flex justify-between items-center"
                   >
                     <span className={`px-2 py-1 rounded-lg text-xs font-bold ${p.color}`}>{p.name}</span>
-                    <ExternalLink size={16} className="text-gray-400" />
+                    <ExternalLink size={16} className="text-gray-400 dark:text-gray-500" />
                   </button>
                 ))}
               </div>
-              <p className="text-[10px] text-gray-400 mt-2 italic">PDF viewer, bookmarks, highlights, Socket.io chat</p>
+              <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-2 italic">PDF viewer, bookmarks, highlights, Socket.io chat</p>
             </div>
 
             {/* Study Pages - Smart Links */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <h4 className="text-sm font-semibold text-gray-500">STUDY PAGES</h4>
+                <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400">STUDY PAGES</h4>
                 <button onClick={fetchTextbooks} disabled={loadingBooks}>
                   <RefreshCw size={16} className={loadingBooks ? "animate-spin" : ""} />
                 </button>
@@ -178,13 +184,13 @@ const DevMenu: React.FC = () => {
               <div className="space-y-2 mb-3">
                 <button
                   onClick={() => navigate('/study/GR12BIOLOGY')}
-                  className="w-full text-left px-4 py-3 bg-emerald-50 hover:bg-emerald-100 rounded-xl text-sm"
+                  className="w-full text-left px-4 py-3 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 rounded-xl text-sm"
                 >
                   📚 Study Page - Grade 12 Biology
                 </button>
                 <button
                   onClick={() => navigate('/study/GR10MATHEMATICS')}
-                  className="w-full text-left px-4 py-3 bg-blue-50 hover:bg-blue-100 rounded-xl text-sm"
+                  className="w-full text-left px-4 py-3 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 rounded-xl text-sm"
                 >
                   📚 Study Page - Grade 10 Math
                 </button>
@@ -212,7 +218,7 @@ const DevMenu: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-3 border-t text-xs text-center text-gray-500">
+          <div className="p-3 border-t text-xs text-center text-gray-500 dark:text-gray-400">
             Authenticated as: {user?.firstName || user?.email || 'User'}
           </div>
         </div>

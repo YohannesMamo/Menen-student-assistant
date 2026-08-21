@@ -36,7 +36,7 @@ export default function Dashboard({ token, onLogout }: DashboardProps) {
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#f5f5f5' }}>
       <header style={{ backgroundColor: '#4CAF50', color: 'white', padding: '1rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1 style={{ margin: 0, fontSize: '1.5rem' }}>Menen Student Assistant</h1>
+        <h1 style={{ margin: 0, fontSize: '1.5rem' }}>MERP Student Assistant</h1>
         <button onClick={onLogout} style={{ padding: '0.5rem 1rem', backgroundColor: 'white', color: '#4CAF50', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Logout</button>
       </header>
       

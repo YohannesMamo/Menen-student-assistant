@@ -2,11 +2,14 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Clock } from 'lucide-react';
+import { RichText } from '../lib/content';
+
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 const FormalExamPage: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { sessionId, sectionInfo } = location.state || {};
+  const { sessionId, sectionInfo, attemptNumber } = location.state || {};
   
   const [allQuestions, setAllQuestions] = useState<any[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -41,7 +44,7 @@ const FormalExamPage: React.FC = () => {
 
   const loadAllQuestions = async () => {
     try {
-      const response = await fetch(`/api/exams/questions/${sessionId}`, {
+      const response = await fetch(`${API_BASE}/api/exams/questions/${sessionId}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await response.json();
@@ -68,7 +71,7 @@ const FormalExamPage: React.FC = () => {
         responseTimeSeconds: 0
       }));
 
-      const response = await fetch('/api/exams/submit', {
+      const response = await fetch(`${API_BASE}/api/exams/submit`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -112,37 +115,37 @@ const FormalExamPage: React.FC = () => {
   const answeredCount = Object.keys(answers).length;
   const progress = allQuestions.length > 0 ? (answeredCount / allQuestions.length) * 100 : 0;
 
-  if (loading) return <div className="flex justify-center items-center h-64">Loading exam...</div>;
+  if (loading) return <div className="flex justify-center items-center h-64 text-gray-500 dark:text-gray-400">Loading exam...</div>;
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
-      <div className="bg-white rounded-2xl shadow-md p-4 mb-6 sticky top-0 z-10">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md dark:shadow-gray-800/50 p-4 mb-6 sticky top-0 z-10">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="font-bold text-gray-800">Formal Exam Mode</h1>
-            <p className="text-xs text-gray-500">{sectionInfo?.textbookName} • Chapter {sectionInfo?.chapterId}</p>
+            <h1 className="font-bold text-gray-800 dark:text-gray-300">Formal Exam Mode</h1>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{sectionInfo?.textbookName} • Chapter {sectionInfo?.chapterId}</p>
           </div>
           <div className="flex items-center gap-4">
-            <div className="text-sm text-gray-600">{answeredCount} of {allQuestions.length} answered</div>
-            <div className="flex items-center gap-2 text-red-600 font-mono font-bold">
+            <div className="text-sm text-gray-600 dark:text-gray-400">{answeredCount} of {allQuestions.length} answered</div>
+            <div className="flex items-center gap-2 text-red-600 dark:text-red-400 font-mono font-bold">
               <Clock className="h-5 w-5" />
               {formatTime(timeRemaining)}
             </div>
           </div>
         </div>
-        <div className="mt-2 h-2 bg-gray-200 rounded-full">
+        <div className="mt-2 h-2 bg-gray-200 dark:bg-gray-700 rounded-full">
           <div className="h-2 bg-indigo-600 rounded-full transition-all" style={{ width: `${progress}%` }} />
         </div>
       </div>
 
       {currentQuestion && (
-        <div className="bg-white rounded-2xl shadow-lg p-8">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg dark:shadow-gray-800/50 p-8 dark:text-gray-300">
           <div className="flex justify-between mb-6">
             <span className="font-medium">Question {currentIndex + 1} of {allQuestions.length}</span>
             <span>{currentQuestion.qPoints} points</span>
           </div>
 
-          <p className="text-xl mb-8">{currentQuestion.qText}</p>
+          <p className="text-xl mb-8"><RichText text={currentQuestion.qText} /></p>
 
           <div className="space-y-3 mb-8">
             {currentQuestion.options.map((opt: any) => (
@@ -151,12 +154,12 @@ const FormalExamPage: React.FC = () => {
                 onClick={() => handleAnswerSelect(currentQuestion.questionID, opt.optionLabel)}
                 className={`w-full text-left p-4 rounded-xl border-2 ${
                   answers[currentQuestion.questionID] === opt.optionLabel 
-                    ? 'border-indigo-600 bg-indigo-50' 
-                    : 'border-gray-200 hover:border-indigo-300'
+                    ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-900/30' 
+                    : 'border-gray-200 dark:border-gray-700 hover:border-indigo-300'
                 }`}
               >
                 <span className="font-bold mr-3">{opt.optionLabel}.</span>
-                {opt.optionText}
+                <RichText text={opt.optionText} />
               </button>
             ))}
           </div>
@@ -165,7 +168,7 @@ const FormalExamPage: React.FC = () => {
             <button 
               onClick={() => setCurrentIndex(i => Math.max(0, i - 1))} 
               disabled={currentIndex === 0}
-              className="disabled:opacity-50"
+              className="disabled:opacity-50 dark:text-gray-300"
             >
               Previous
             </button>

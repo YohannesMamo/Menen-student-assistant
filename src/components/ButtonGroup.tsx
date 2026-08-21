@@ -20,31 +20,11 @@ const ActionButton: React.FC<ActionButtonProps> = ({
     <button
       onClick={onClick}
       disabled={disabled}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '6px',
-        padding: '8px 16px',
-        borderRadius: '40px',
-        fontSize: '13px',
-        fontWeight: '500',
-        border: 'none',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        transition: 'all 0.2s ease',
-        backgroundColor: active ? '#3b82f6' : '#f3f4f6',
-        color: active ? 'white' : '#374151',
-        boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
-      }}
-      onMouseEnter={(e) => {
-        if (!disabled && !active) {
-          e.currentTarget.style.backgroundColor = '#e5e7eb';
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (!disabled && !active) {
-          e.currentTarget.style.backgroundColor = '#f3f4f6';
-        }
-      }}
+      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-medium border-none transition-all duration-200 shadow-sm ${
+        active
+          ? 'bg-blue-500 text-white'
+          : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+      } ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
     >
       {icon && <span style={{ fontSize: '16px' }}>{icon}</span>}
       <span>{label}</span>

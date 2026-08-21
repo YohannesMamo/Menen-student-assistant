@@ -1,4 +1,6 @@
-const API_BASE = '/api';
+//const API_BASE = '/api';
+
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 export interface LoginRequest {
   Email: string;
@@ -43,7 +45,7 @@ export interface ProfileResponse {
 
 export const authApi = {
   login: async (data: LoginRequest): Promise<AuthResponse> => {
-    const response = await fetch(`${API_BASE}/auth/login`, {
+    const response = await fetch(`${API_BASE}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
@@ -56,7 +58,7 @@ export const authApi = {
   },
 
   register: async (data: RegisterRequest): Promise<AuthResponse> => {
-    const response = await fetch(`${API_BASE}/auth/register`, {
+    const response = await fetch(`${API_BASE}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
@@ -69,7 +71,7 @@ export const authApi = {
   },
 
   getProfile: async (token: string): Promise<ProfileResponse> => {
-    const response = await fetch(`${API_BASE}/auth/profile`, {
+    const response = await fetch(`${API_BASE}/api/auth/profile`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!response.ok) {

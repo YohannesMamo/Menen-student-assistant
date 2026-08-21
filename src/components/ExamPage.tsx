@@ -3,6 +3,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TestTube, ChevronDown, X, Loader2, ArrowRight, Target, Zap } from 'lucide-react';
 
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
+
 const ExamPage: React.FC = () => {
   const navigate = useNavigate();
   const [showPopup, setShowPopup] = useState(false);
@@ -21,7 +23,7 @@ const ExamPage: React.FC = () => {
     const fetchGrade = async () => {
       try {
         const token = localStorage.getItem('token');
-        const gradeRes = await fetch('/api/study/student-grade', {
+        const gradeRes = await fetch('${API_BASE}/api/study/student-grade', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const gradeData = await gradeRes.json();
@@ -40,7 +42,7 @@ const ExamPage: React.FC = () => {
         setLoading(true);
         try {
           const token = localStorage.getItem('token');
-          const res = await fetch(`/api/study/textbooks?grade=${studentGrade}`, {
+          const res = await fetch(`${API_BASE}/api/study/textbooks?grade=${studentGrade}`, {
             headers: { 'Authorization': `Bearer ${token}` }
           });
           const data = await res.json();
@@ -95,7 +97,7 @@ const ExamPage: React.FC = () => {
     
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/exams/start', {
+      const response = await fetch('${API_BASE}/api/exams/start', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -121,6 +123,7 @@ const ExamPage: React.FC = () => {
         state: { 
           sessionId: result.sessionId,
           mode: selectedMode,
+          attemptNumber: result.attemptNumber || 1,
           sectionInfo: {
             textbookId: currentTextbook.code,
             textbookName: currentTextbook.name,
@@ -158,7 +161,7 @@ const ExamPage: React.FC = () => {
       {/* This is the menu button that goes in the navigation bar */}
       <button 
         onClick={() => setShowPopup(true)} 
-        className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition font-medium"
+        className="flex items-center gap-2 px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-xl transition font-medium"
       >
         <TestTube className="h-5 w-5" />
         <span>Exam Practice</span>
@@ -168,15 +171,15 @@ const ExamPage: React.FC = () => {
       {/* Popup Modal */}
       {showPopup && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[85vh] flex flex-col overflow-hidden">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl dark:shadow-gray-800/50 w-full max-w-5xl max-h-[85vh] flex flex-col overflow-hidden">
             
             {/* Header */}
-            <div className="p-5 border-b flex justify-between items-center bg-white">
+            <div className="p-5 border-b dark:border-gray-700 flex justify-between items-center bg-white dark:bg-gray-900">
               <div>
-                <h2 className="text-xl font-bold text-gray-800">
+                <h2 className="text-xl font-bold text-gray-800 dark:text-gray-300">
                   {stage === 'selector' ? 'Select Content' : 'Choose Exam Mode'}
                 </h2>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                   {stage === 'selector' 
                     ? `${getGradeLabel(studentGrade)} - Select textbook, chapter, and section`
                     : 'Choose how you want to practice'}
@@ -187,7 +190,7 @@ const ExamPage: React.FC = () => {
                   setShowPopup(false);
                   setStage('selector');
                 }} 
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -195,12 +198,12 @@ const ExamPage: React.FC = () => {
 
             {stage === 'selector' ? (
               // Stage 1: Textbook/Chapter/Section Selection
-              <div className="flex flex-1 overflow-hidden bg-gray-100">
+              <div className="flex flex-1 overflow-hidden bg-gray-100 dark:bg-gray-800">
                 {/* Textbooks Column */}
-                <div className="w-1/3 border-r overflow-y-auto p-4 bg-white">
-                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Textbooks</p>
+                <div className="w-1/3 border-r dark:border-gray-700 overflow-y-auto p-4 bg-white dark:bg-gray-900">
+                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Textbooks</p>
                   {loading ? (
-                    <div className="flex justify-center py-10"><Loader2 className="animate-spin h-6 w-6 text-indigo-600" /></div>
+                    <div className="flex justify-center py-10"><Loader2 className="animate-spin h-6 w-6 text-indigo-600 dark:text-indigo-400" /></div>
                   ) : (
                     <div className="space-y-2">
                       {textbooks.map((t) => (
@@ -210,11 +213,11 @@ const ExamPage: React.FC = () => {
                           className={`w-full text-left p-3 rounded-xl border-2 transition-all ${
                             String(selectedTextbookId) === String(t.id)
                               ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg'
-                              : 'bg-white border-gray-200 hover:border-indigo-300'
+                              : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-indigo-300'
                           }`}
                         >
                           <div className="font-bold">{t.name}</div>
-                          <div className={`text-xs mt-1 ${String(selectedTextbookId) === String(t.id) ? 'text-indigo-100' : 'text-gray-500'}`}>
+                          <div className={`text-xs mt-1 ${String(selectedTextbookId) === String(t.id) ? 'text-indigo-100' : 'text-gray-500 dark:text-gray-400'}`}>
                             {t.subject}
                           </div>
                         </button>
@@ -224,8 +227,8 @@ const ExamPage: React.FC = () => {
                 </div>
 
                 {/* Chapters Column */}
-                <div className="w-1/3 border-r overflow-y-auto p-4 bg-gray-50">
-                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Chapters</p>
+                <div className="w-1/3 border-r dark:border-gray-700 overflow-y-auto p-4 bg-gray-50 dark:bg-gray-900">
+                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Chapters</p>
                   {selectedTextbookId ? (
                     <div className="space-y-2">
                       {chapters.map((c) => (
@@ -235,24 +238,24 @@ const ExamPage: React.FC = () => {
                           className={`w-full text-left p-3 rounded-xl border-2 transition-all ${
                             String(selectedChapterId) === String(c.id)
                               ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg'
-                              : 'bg-white border-gray-200 hover:border-indigo-300'
+                              : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-indigo-300'
                           }`}
                         >
                           <div className="font-bold text-sm">Chapter {c.number}</div>
-                          <div className={`text-xs truncate ${String(selectedChapterId) === String(c.id) ? 'text-indigo-100' : 'text-gray-500'}`}>
+                          <div className={`text-xs truncate ${String(selectedChapterId) === String(c.id) ? 'text-indigo-100' : 'text-gray-500 dark:text-gray-400'}`}>
                             {c.title}
                           </div>
                         </button>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-center text-gray-400 py-10 text-sm">Select a textbook first</p>
+                    <p className="text-center text-gray-400 dark:text-gray-500 py-10 text-sm">Select a textbook first</p>
                   )}
                 </div>
 
                 {/* Sections Column */}
-                <div className="w-1/3 overflow-y-auto p-4 bg-white">
-                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Sections</p>
+                <div className="w-1/3 overflow-y-auto p-4 bg-white dark:bg-gray-900">
+                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Sections</p>
                   {selectedChapterId ? (
                     <div className="space-y-2">
                       {sections.map((s) => (
@@ -262,24 +265,24 @@ const ExamPage: React.FC = () => {
                           className={`w-full text-left p-3 rounded-xl border-2 transition-all ${
                             String(selectedSectionId) === String(s.id)
                               ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg'
-                              : 'bg-gray-50 border-gray-200 hover:border-indigo-300'
+                              : 'bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-indigo-300'
                           }`}
                         >
                           <div className="font-bold text-sm">Section {s.number}</div>
-                          <div className={`text-xs truncate ${String(selectedSectionId) === String(s.id) ? 'text-indigo-100' : 'text-gray-500'}`}>
+                          <div className={`text-xs truncate ${String(selectedSectionId) === String(s.id) ? 'text-indigo-100' : 'text-gray-500 dark:text-gray-400'}`}>
                             {s.title}
                           </div>
                         </button>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-center text-gray-400 py-10 text-sm">Select a chapter first</p>
+                    <p className="text-center text-gray-400 dark:text-gray-500 py-10 text-sm">Select a chapter first</p>
                   )}
                 </div>
               </div>
             ) : (
               // Stage 2: Mode Selection
-              <div className="flex-1 overflow-y-auto p-6 bg-gray-100">
+              <div className="flex-1 overflow-y-auto p-6 bg-gray-100 dark:bg-gray-800">
                 <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
                   {/* Practice Mode */}
                   <button
@@ -287,16 +290,16 @@ const ExamPage: React.FC = () => {
                     className={`p-6 rounded-2xl border-2 transition-all text-left ${
                       selectedMode === 'practice'
                         ? 'bg-emerald-600 border-emerald-600 text-white shadow-lg'
-                        : 'bg-white border-gray-200 hover:border-emerald-300'
+                        : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-emerald-300'
                     }`}
                   >
                     <div className="flex items-center gap-3 mb-4">
-                      <div className={`p-3 rounded-xl ${selectedMode === 'practice' ? 'bg-emerald-500' : 'bg-emerald-100'}`}>
+                      <div className={`p-3 rounded-xl ${selectedMode === 'practice' ? 'bg-emerald-500' : 'bg-emerald-100 dark:bg-emerald-900/40'}`}>
                         <Target className="h-6 w-6" />
                       </div>
                       <span className="font-bold text-xl">Practice Mode</span>
                     </div>
-                    <p className={`text-sm mb-4 ${selectedMode === 'practice' ? 'text-emerald-100' : 'text-gray-500'}`}>
+                    <p className={`text-sm mb-4 ${selectedMode === 'practice' ? 'text-emerald-100' : 'text-gray-500 dark:text-gray-400'}`}>
                       Learn as you go with instant feedback and explanations
                     </p>
                     <ul className="space-y-2">
@@ -312,16 +315,16 @@ const ExamPage: React.FC = () => {
                     className={`p-6 rounded-2xl border-2 transition-all text-left ${
                       selectedMode === 'exam'
                         ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg'
-                        : 'bg-white border-gray-200 hover:border-indigo-300'
+                        : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-indigo-300'
                     }`}
                   >
                     <div className="flex items-center gap-3 mb-4">
-                      <div className={`p-3 rounded-xl ${selectedMode === 'exam' ? 'bg-indigo-500' : 'bg-indigo-100'}`}>
+                      <div className={`p-3 rounded-xl ${selectedMode === 'exam' ? 'bg-indigo-500' : 'bg-indigo-100 dark:bg-indigo-900/40'}`}>
                         <Zap className="h-6 w-6" />
                       </div>
                       <span className="font-bold text-xl">Exam Mode</span>
                     </div>
-                    <p className={`text-sm mb-4 ${selectedMode === 'exam' ? 'text-indigo-100' : 'text-gray-500'}`}>
+                    <p className={`text-sm mb-4 ${selectedMode === 'exam' ? 'text-indigo-100' : 'text-gray-500 dark:text-gray-400'}`}>
                       Full exam simulation. Review all answers at the end
                     </p>
                     <ul className="space-y-2">
@@ -335,8 +338,8 @@ const ExamPage: React.FC = () => {
             )}
 
             {/* Footer */}
-            <div className="p-4 border-t bg-white flex justify-between items-center">
-              <div className="text-sm text-gray-500">
+            <div className="p-4 border-t dark:border-gray-700 bg-white dark:bg-gray-900 flex justify-between items-center">
+              <div className="text-sm text-gray-500 dark:text-gray-400">
                 {stage === 'selector' ? (
                   currentTextbook && (
                     <span>
@@ -353,7 +356,7 @@ const ExamPage: React.FC = () => {
                 {stage === 'mode' && (
                   <button
                     onClick={handleBack}
-                    className="px-6 py-2 bg-gray-200 hover:bg-gray-300 rounded-xl font-medium transition"
+                    className="px-6 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 dark:text-gray-300 rounded-xl font-medium transition"
                   >
                     Back
                   </button>
@@ -361,7 +364,7 @@ const ExamPage: React.FC = () => {
                 <button
                   onClick={stage === 'selector' ? handleContinueToMode : handleStartExam}
                   disabled={stage === 'selector' ? !selectedTextbookId : !selectedMode || startingExam}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-2 rounded-xl font-bold disabled:bg-gray-200 disabled:text-gray-400 transition-all flex items-center gap-2 shadow-lg"
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-2 rounded-xl font-bold disabled:bg-gray-200 dark:disabled:bg-gray-700 disabled:text-gray-400 dark:disabled:text-gray-500 transition-all flex items-center gap-2 shadow-lg"
                 >
                   {startingExam ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

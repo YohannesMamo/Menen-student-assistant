@@ -1,20 +1,25 @@
-// src/services/api.ts
-import axios from 'axios';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
-export const API_BASE = import.meta.env.VITE_API_URL || '/api';
-
-export const apiClient = axios.create({
-  baseURL: API_BASE,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
-
-// Add token interceptor if you store it in localStorage
-apiClient.interceptors.request.use((config) => {
+export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
   const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+
+  const config: RequestInit = {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+    ...options,
+  };
+
+  const response = await fetch(`${API_BASE}${endpoint}`, config);
+
+  if (response.status === 401) {
+    const AUTH_KEYS = ['token', 'userId', 'userEmail', 'userRole', 'studentId', 'userName', 'subscriptionStatus'];
+    AUTH_KEYS.forEach(k => localStorage.removeItem(k));
+    if (window.location.pathname !== '/login') {
+      window.location.href = '/login';
+    }
   }
-  return config;
-});
+
+  return response;
+};

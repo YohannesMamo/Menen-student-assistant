@@ -3,10 +3,10 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, X } from 'lucide-react';
 
-
 // Import the wizard component (put it in the same folder or adjust path)
 import TextbookToQuizWizard from './TextbookToQuizWizard';
 
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 type TextbookProgress = {
   stbId: string;
   subjectName: string;
@@ -49,31 +49,35 @@ const CombinedDashboard = () => {
   const [showQuizWizard, setShowQuizWizard] = useState(false);
   const [selectedTextbookForWizard, setSelectedTextbookForWizard] = useState<QuizWizardTextbook | null>(null);
 
- const API_BASE = import.meta.env.VITE_API_URL || '/api';
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        console.log('Token:', token);
+        if (!token) {
+          setError("Session expired. Please login again.");
+          setLoading(false);
+          return;
+        }
 
-useEffect(() => {
-  const fetchDashboardData = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        setError("Session expired. Please login again.");
+        const response = await axios.get(`${API_BASE}/api/dashboard`, {
+  headers: { Authorization: `Bearer ${token}` }
+});
+        
+        console.log('Dashboard response:', response.data);
+        console.log('Textbook progress:', response.data.textbookProgress);
+        console.log('Number of textbooks:', response.data.textbookProgress?.length);
+        setData(response.data);
+      } catch (err) {
+        console.error('Error fetching dashboard:', err);
+        setError("Unable to sync dashboard data.");
+      } finally {
         setLoading(false);
-        return;
       }
+    };
 
-      const response = await axios.get(`${API_BASE}/dashboard`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      
-      setData(response.data);
-    } catch (err) {
-      setError("Unable to sync dashboard data.");
-    } finally {
-      setLoading(false);
-    }
-  };
-  fetchDashboardData();
-}, []);
+    fetchDashboardData();
+  }, []);
 
   const handleLogout = () => {
     localStorage.clear();
@@ -104,117 +108,78 @@ useEffect(() => {
   if (error) return <div className="p-10 text-center text-red-500 font-bold">{error}</div>;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 p-4 md:p-8 max-w-7xl mx-auto space-y-10">
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-4 md:p-8 max-w-7xl mx-auto space-y-10">
 
       {/* HEADER */}
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-gray-900">
+          <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white">
             Hi, {data?.student?.fullName}
           </h1>
-          <p className="text-gray-500 mt-1">
+          <p className="text-gray-500 dark:text-gray-400 mt-1">
             Grade {data?.student?.gradeLevel} • Your learning journey continues
           </p>
         </div>
 
         <button
           onClick={handleLogout}
-          className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-600 rounded-xl hover:bg-red-50 hover:text-red-600 transition-all shadow-sm"
+          className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 transition-all shadow-sm"
         >
           <LogOut size={18} />
           <span className="font-semibold">Logout</span>
         </button>
       </header>
 
-      {/* HERO + STATS */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* HERO */}
-        <div className="lg:col-span-2 bg-indigo-600 rounded-3xl p-10 text-white shadow-xl relative overflow-hidden">
-          <div className="relative z-10 space-y-4">
-            <p className="text-sm opacity-80">Overall Progress</p>
-            <div className="flex items-end gap-3">
-              <span className="text-6xl font-black">
-                {data?.overview?.overallProgress}%
-              </span>
-              <span className="text-indigo-200 mb-2">completed</span>
+      {/* HERO + STATS — 3 equal cards in one row */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Overall Progress */}
+        <div className="bg-indigo-600 rounded-2xl p-5 text-white shadow-lg relative overflow-hidden">
+          <div className="relative z-10">
+            <p className="text-xs uppercase tracking-wider opacity-70 mb-1">Overall Progress</p>
+            <div className="flex items-end gap-2">
+              <span className="text-4xl font-black">{data?.overview?.overallProgress}%</span>
             </div>
+            <p className="text-xs text-indigo-200 mt-2 line-clamp-2">{data?.recommendedAction || "Keep up the great work!"}</p>
+          </div>
+          <div className="absolute -right-8 -top-8 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
+        </div>
 
-            <div className="bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-2xl max-w-md">
-              <p className="text-xs uppercase tracking-widest opacity-70">Recommended Action</p>
-              <p className="text-lg font-semibold mt-1">
-                {data?.recommendedAction || "Keep up the great work!"}
-              </p>
+        {/* Quizzes Card */}
+        <div className="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border dark:border-gray-700 hover:shadow-md transition-all">
+          <p className="text-xs uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3">Quizzes</p>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-green-600">Passed</span>
+              <span className="text-2xl font-bold text-green-600">{data?.overview?.quizzesPassed ?? 0}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-red-500">Failed</span>
+              <span className="text-2xl font-bold text-red-500">{data?.overview?.quizzesFailed ?? 0}</span>
             </div>
           </div>
-          <div className="absolute -right-16 -top-16 w-72 h-72 bg-white/10 rounded-full blur-3xl"></div>
         </div>
 
-        {/* STATS */}
-
-       
-<div className="grid grid-cols-2 lg:grid-cols-1 gap-4">
-  {/* Quizzes Card */}
-  <div className="bg-white p-6 rounded-2xl shadow-sm border hover:shadow-md transition-all">
-    <p className="text-sm text-gray-500">Quizzes</p>
-    <div className="mt-2 space-y-2">
-      <div className="flex justify-between items-center">
-        <span className="text-sm text-green-600">✓ Passed</span>
-        <span className="text-2xl font-bold text-green-600">
-          {data?.overview?.quizzesPassed ?? 0}
-        </span>
-      </div>
-      <div className="flex justify-between items-center">
-        <span className="text-sm text-red-600">✗ Failed</span>
-        <span className="text-2xl font-bold text-red-600">
-          {data?.overview?.quizzesFailed ?? 0}
-        </span>
-      </div>
-      {/* <div className="border-t pt-2 mt-2">
-        <div className="flex justify-between items-center">
-          <span className="text-sm font-semibold text-gray-700">Total</span>
-          <span className="text-3xl font-extrabold text-gray-900">
-            {(data?.overview?.quizzesPassed ?? 0) + (data?.overview?.quizzesFailed ?? 0)}
-          </span>
+        {/* Exams Card */}
+        <div className="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border dark:border-gray-700 hover:shadow-md transition-all">
+          <p className="text-xs uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3">Exams</p>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-green-600">Passed</span>
+              <span className="text-2xl font-bold text-green-600">{data?.overview?.examsPassed ?? 0}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-red-500">Failed</span>
+              <span className="text-2xl font-bold text-red-500">{data?.overview?.examsFailed ?? 0}</span>
+            </div>
+          </div>
         </div>
-      </div> */}
-    </div>
-  </div>
-
-  {/* Exams Card */}
-  <div className="bg-white p-6 rounded-2xl shadow-sm border hover:shadow-md transition-all">
-    <p className="text-sm text-gray-500">Exams</p>
-    <div className="mt-2 space-y-2">
-      <div className="flex justify-between items-center">
-        <span className="text-sm text-green-600">✓ Passed</span>
-        <span className="text-2xl font-bold text-green-600">
-          {data?.overview?.examsPassed ?? 0}
-        </span>
-      </div>
-      <div className="flex justify-between items-center">
-        <span className="text-sm text-red-600">✗ Failed</span>
-        <span className="text-2xl font-bold text-red-600">
-          {data?.overview?.examsFailed ?? 0}
-        </span>
-      </div>
-      {/* <div className="border-t pt-2 mt-2">
-        <div className="flex justify-between items-center">
-          <span className="text-sm font-semibold text-gray-700">Total</span>
-          <span className="text-3xl font-extrabold text-gray-900">
-            {(data?.overview?.examsPassed ?? 0) + (data?.overview?.examsFailed ?? 0)}
-          </span>
-        </div>
-      </div> */}
-    </div>
-  </div>
-</div>
-
       </div>
 
       {/* STUDY PACK */}
       <section className="space-y-6">
         <div className="flex justify-between items-center">
-          <h2 className="text-2xl font-bold text-gray-800">My Study Pack</h2>
-          <span className="text-indigo-600 font-semibold bg-indigo-50 px-4 py-1 rounded-full text-sm">
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200">My Study Pack</h2>
+          <span className="text-indigo-600 font-semibold bg-indigo-50 dark:bg-indigo-900/30 px-4 py-1 rounded-full text-sm">
             {data?.textbookProgress?.length || 0} Subjects
           </span>
         </div>
@@ -223,10 +188,10 @@ useEffect(() => {
           {data?.textbookProgress?.map((book) => (
             <div
               key={book.stbId}
-              className="bg-white rounded-3xl border p-6 shadow-sm hover:shadow-lg transition-all hover:-translate-y-1"
+              className="bg-white dark:bg-gray-800 rounded-3xl border dark:border-gray-700 p-6 shadow-sm hover:shadow-lg transition-all hover:-translate-y-1"
             >
               <div className="flex justify-between items-start mb-4">
-                <h3 className="text-lg font-bold text-gray-800">
+                <h3 className="text-lg font-bold text-gray-800 dark:text-gray-200">
                   {book.subjectName}
                 </h3>
 
@@ -255,7 +220,7 @@ useEffect(() => {
                   </span>
                 </div>
 
-                <div className="w-full bg-gray-100 h-4 rounded-full overflow-hidden shadow-inner">
+                <div className="w-full bg-gray-100 dark:bg-gray-700 h-4 rounded-full overflow-hidden shadow-inner">
                   <div
                     className={`h-full rounded-full transition-all duration-1000 ease-out ${
                       book.progressPercentage >= 70
@@ -291,7 +256,7 @@ useEffect(() => {
 
       {/* FOOTER */}
       <footer className="text-center py-6">
-        <p className="italic text-gray-500 text-lg">
+        <p className="italic text-gray-500 dark:text-gray-400 text-lg">
           "{data?.motivationalMessage || "You are doing amazing! Keep going!"}"
         </p>
       </footer>
