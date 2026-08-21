@@ -1,7 +1,8 @@
 // src/components/QuestionBank.tsx
 import React, { useState, useEffect } from 'react';
 import { Filter, BookOpen, Download, Eye } from 'lucide-react';
-
+import { ChemicalText } from '../lib/chemical';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 interface Question {
   id: string;
   text: string;
@@ -42,7 +43,7 @@ const QuestionBank: React.FC = () => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/questions', {
+      const response = await fetch(`${API_BASE}/api/questions`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.ok) {
@@ -60,7 +61,7 @@ const QuestionBank: React.FC = () => {
   const fetchSubjects = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/study/subjects', {
+      const response = await fetch(`${API_BASE}/api/study/subjects`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.ok) {
@@ -75,7 +76,7 @@ const QuestionBank: React.FC = () => {
   const fetchChapters = async (subjectId: string) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/study/chapters/${subjectId}`, {
+      const response = await fetch(`${API_BASE}/api/study/chapters/${subjectId}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.ok) {
@@ -90,7 +91,7 @@ const QuestionBank: React.FC = () => {
   const fetchSections = async (chapterId: string) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/study/sections/${chapterId}`, {
+      const response = await fetch(`${API_BASE}/api/study/sections/${chapterId}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (response.ok) {
@@ -138,10 +139,10 @@ const QuestionBank: React.FC = () => {
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
-      case 'Easy': return 'text-green-600 bg-green-50';
-      case 'Medium': return 'text-yellow-600 bg-yellow-50';
-      case 'Hard': return 'text-red-600 bg-red-50';
-      default: return 'text-gray-600 bg-gray-50';
+      case 'Easy': return 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20';
+      case 'Medium': return 'text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20';
+      case 'Hard': return 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20';
+      default: return 'text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800';
     }
   };
 
@@ -149,15 +150,15 @@ const QuestionBank: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Question Bank</h1>
-        <p className="text-gray-600">Browse and practice questions from past exams and exercises</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Question Bank</h1>
+        <p className="text-gray-600 dark:text-gray-400">Browse and practice questions from past exams and exercises</p>
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white rounded-xl shadow-md p-4 mb-6">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md dark:shadow-gray-800/50 p-4 mb-6">
         <button
           onClick={() => setShowFilters(!showFilters)}
-          className="flex items-center gap-2 text-indigo-600 font-semibold mb-4"
+          className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-semibold mb-4"
         >
           <Filter className="h-5 w-5" />
           {showFilters ? 'Hide Filters' : 'Show Filters'}
@@ -166,9 +167,9 @@ const QuestionBank: React.FC = () => {
         {showFilters && (
           <div className="grid md:grid-cols-5 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Subject</label>
               <select
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
                 value={filters.subject}
                 onChange={(e) => handleSubjectChange(e.target.value)}
               >
@@ -180,9 +181,9 @@ const QuestionBank: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Chapter</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Chapter</label>
               <select
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
                 value={filters.chapter}
                 onChange={(e) => handleChapterChange(e.target.value)}
                 disabled={!filters.subject}
@@ -195,9 +196,9 @@ const QuestionBank: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Section</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Section</label>
               <select
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
                 value={filters.section}
                 onChange={(e) => setFilters(prev => ({ ...prev, section: e.target.value }))}
                 disabled={!filters.chapter}
@@ -210,9 +211,9 @@ const QuestionBank: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Difficulty</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Difficulty</label>
               <select
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
                 value={filters.difficulty}
                 onChange={(e) => setFilters(prev => ({ ...prev, difficulty: e.target.value }))}
               >
@@ -224,9 +225,9 @@ const QuestionBank: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Question Type</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Question Type</label>
               <select
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
                 value={filters.type}
                 onChange={(e) => setFilters(prev => ({ ...prev, type: e.target.value }))}
               >
@@ -242,8 +243,8 @@ const QuestionBank: React.FC = () => {
 
       {/* Results Count */}
       <div className="mb-4 flex justify-between items-center">
-        <p className="text-gray-600">Found {filteredQuestions.length} questions</p>
-        <button className="flex items-center gap-2 px-4 py-2 text-indigo-600 hover:bg-indigo-50 rounded-lg">
+        <p className="text-gray-600 dark:text-gray-400">Found {filteredQuestions.length} questions</p>
+        <button className="flex items-center gap-2 px-4 py-2 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg">
           <Download className="h-4 w-4" />
           Export
         </button>
@@ -257,25 +258,25 @@ const QuestionBank: React.FC = () => {
       ) : (
         <div className="space-y-4">
           {filteredQuestions.map((question, index) => (
-            <div key={question.id} className="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow">
+            <div key={question.id} className="bg-white dark:bg-gray-800 rounded-xl shadow-md dark:shadow-gray-800/50 p-6 hover:shadow-lg transition-shadow">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-500">Q{index + 1}</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">Q{index + 1}</span>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyColor(question.difficulty)}`}>
                     {question.difficulty}
                   </span>
-                  <span className="px-2 py-1 bg-gray-100 rounded-full text-xs text-gray-600">
+                  <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-xs text-gray-600 dark:text-gray-400">
                     {question.type}
                   </span>
                 </div>
-                <button className="text-indigo-600 hover:text-indigo-700">
+                <button className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300">
                   <Eye className="h-5 w-5" />
                 </button>
               </div>
               
-              <p className="text-gray-800 mb-3">{question.text}</p>
+              <p className="text-gray-800 dark:text-gray-300 mb-3"><ChemicalText text={question.text} /></p>
               
-              <div className="flex items-center gap-4 text-sm text-gray-500">
+              <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
                 <span className="flex items-center gap-1">
                   <BookOpen className="h-3 w-3" />
                   {question.subject}
@@ -288,8 +289,8 @@ const QuestionBank: React.FC = () => {
           ))}
 
           {filteredQuestions.length === 0 && !loading && (
-            <div className="text-center py-12 bg-white rounded-xl">
-              <p className="text-gray-500">No questions found matching your criteria.</p>
+            <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-xl">
+              <p className="text-gray-500 dark:text-gray-400">No questions found matching your criteria.</p>
             </div>
           )}
         </div>

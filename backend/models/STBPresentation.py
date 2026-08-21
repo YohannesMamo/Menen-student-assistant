@@ -5,11 +5,11 @@ import uuid
 class STBPresentation(Base):
     __tablename__ = 'STBPresentations'
     
-    SlideId = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    PresentationId = Column(UUID(as_uuid=True), nullable=False)
-    StbId = Column(String(10), nullable=False)
-    StbChapterId = Column(Integer, nullable=False)
-    StbSectionId = Column(String(50), nullable=False)
+    SlideID = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    PresentationID = Column(UUID(as_uuid=True), nullable=False)
+    STBID = Column(String(10), nullable=False)
+    STBChapterID = Column(Integer, nullable=False)
+    STBSectionID = Column(String(50), nullable=False)
     SlideNumber = Column(Integer, nullable=False)
     SlideTitle = Column(String(255))
     STBBasicPresentation = Column(String)

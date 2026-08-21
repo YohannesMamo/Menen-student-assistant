@@ -17,6 +17,7 @@ from typing import List
 from pydantic import BaseModel
 import logging
 import uuid
+import random
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -26,7 +27,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/token")
 
 # Now get_student_id will work
 def get_student_id(db: Session = Depends(get_db), token: str = Depends(oauth2_scheme)):
-    user_id = get_current_user_id(token)
+    user_id = get_current_user_id(token=token, db=db)
     student = db.query(StudentInfo).filter(StudentInfo.UserID == user_id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
@@ -89,8 +90,13 @@ def start_exam(request: ExamStartRequest, db: Session = Depends(get_db), student
         print(f"[Exams API] First question ID: {questions[0].QuestionID}")
         print(f"[Exams API] First question text preview: {str(questions[0].QText)[:50]}...")
     
+    # Shuffle questions to prevent guessing from previous attempts
+    random.shuffle(questions)
+    
     for q in questions:
         options = db.query(QuestionOption).filter(QuestionOption.QuestionID == q.QuestionID).all()
+        # Shuffle options within each question
+        random.shuffle(options)
         print(f"[Exams API] Question {q.QuestionID} has {len(options)} options")
         questions_data.append({
             "questionID": q.QuestionID,
@@ -111,6 +117,15 @@ def start_exam(request: ExamStartRequest, db: Session = Depends(get_db), student
     if not questions_data:
         raise HTTPException(status_code=404, detail="No exam questions found")
     
+    # Count previous attempts for this student+section
+    attempt_count = db.query(ExamSession).filter(
+        ExamSession.StudentID == student_id,
+        ExamSession.STBID == request.textbookId,
+        ExamSession.SectionID == section_id
+    ).count()
+    current_attempt = attempt_count + 1
+    print(f"[Exams API] Attempt #{current_attempt} for student {student_id} on section {section_id}")
+    
     # Create ExamSession
     session_id = str(uuid.uuid4())
     session = ExamSession(
@@ -122,7 +137,8 @@ def start_exam(request: ExamStartRequest, db: Session = Depends(get_db), student
         SessionType="Practice",
         StartedAt=datetime.now(),
         TotalQuestions=len(questions_data),
-        TimeSpentSeconds=0
+        TimeSpentSeconds=0,
+        AttemptNumber=current_attempt
     )
     db.add(session)
     db.commit()
@@ -133,11 +149,12 @@ def start_exam(request: ExamStartRequest, db: Session = Depends(get_db), student
     session_scores[session_id] = 0
     session_correct_count[session_id] = 0
     
-    print(f"[Exams API] Created session: {session_id} with {len(questions_data)} questions")
+    print(f"[Exams API] Created session: {session_id} with {len(questions_data)} questions (attempt #{current_attempt})")
     print(f"[Exams API] First question: {questions_data[0] if questions_data else 'N/A'}")
     
     return {
-        "sessionId": session_id
+        "sessionId": session_id,
+        "attemptNumber": current_attempt
     }
 
 @router.get("/api/exams")
@@ -171,8 +188,13 @@ def get_next_question(session_id: str, db: Session = Depends(get_db)):
         questions = question_query.all()
         questions_data = []
         
+        # Shuffle questions when reloading from database
+        random.shuffle(questions)
+        
         for q in questions:
             options = db.query(QuestionOption).filter(QuestionOption.QuestionID == q.QuestionID).all()
+            # Shuffle options within each question
+            random.shuffle(options)
             questions_data.append({
                 "questionID": q.QuestionID,
                 "qText": q.QText,
@@ -338,7 +360,8 @@ def finish_exam(request: ExamSubmitRequest, db: Session = Depends(get_db)):
         "percentage": percentage,
         "message": message,
         "correct": correct_answers,
-        "correctAnswers": correct_answers
+        "correctAnswers": correct_answers,
+        "attemptNumber": session.AttemptNumber if session else 1
     }
 
 @router.get("/api/exams/question-count")
@@ -370,10 +393,15 @@ def get_exam_questions(session_id: str, db: Session = Depends(get_db)):
     questions = query.all()
     print(f"[Exams API] Found {len(questions)} questions")
     
+    # Shuffle questions to prevent guessing from previous attempts
+    random.shuffle(questions)
+    
     # Get options for each question
     result = []
     for q in questions:
         options = db.query(QuestionOption).filter(QuestionOption.QuestionID == q.QuestionID).order_by(QuestionOption.DisplayOrder).all()
+        # Shuffle options within each question
+        random.shuffle(options)
         result.append({
             "questionID": q.QuestionID,
             "qText": q.QText,
@@ -568,6 +596,7 @@ async def submit_exam(
             "maxPossibleScore": max_possible_score,
             "percentage": percentage,
             "performanceLevel": "Passed" if percentage >= 70 else "Failed",
+            "attemptNumber": session.AttemptNumber or 1,
             "timeSpent": {
                 "seconds": request.timeSpentSeconds,
                 "formatted": f"{request.timeSpentSeconds // 60}:{(request.timeSpentSeconds % 60):02d}"

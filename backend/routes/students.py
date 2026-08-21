@@ -14,20 +14,25 @@ from models.StudySession import StudySession
 from models.StuSubjectMastery import StuSubjectMastery
 from models.StuSectionProgress import StuSectionProgress
 from models.GradesInfo import GradesInfo
+from models.user import user as userModel
 
 router = APIRouter()
 
-SECRET_KEY = "YourSuperSecretKeyForStudentAssistantApp2026MakeItLongAndStrong!"
+from core.config import settings
+SECRET_KEY = settings.SECRET_KEY
 ALGORITHM = "HS256"
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/token")
 
-def get_current_user_id(token: str = Depends(oauth2_scheme)) -> str:
+def get_current_user_id(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> str:
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         user_id: str = payload.get("sub")
         if user_id is None:
             raise HTTPException(status_code=401, detail="Invalid authentication credentials")
+        user_record = db.query(userModel).filter(userModel.UserID == user_id).first()
+        if not user_record or not user_record.is_active:
+            raise HTTPException(status_code=401, detail="User not found or deactivated")
         return user_id
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid authentication credentials")
@@ -304,4 +309,4 @@ def get_grades(db: Session = Depends(get_db)):
       "gradeDescription": grade.GradeDescription
     }
     for grade in filtered_grades
-]
+  ]

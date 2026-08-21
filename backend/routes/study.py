@@ -115,7 +115,8 @@ def test_pdf_access(stb_id: str):
     print(f"[Study API] PDF test result: {result}")
     return result
 
-SECRET_KEY = "YourSuperSecretKeyForStudentAssistantApp2026MakeItLongAndStrong!"
+from core.config import settings
+SECRET_KEY = settings.SECRET_KEY
 ALGORITHM = "HS256"
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/token", auto_error=False)
 # 3. HELPER FUNCTION - ADD IT HERE 👇
@@ -315,8 +316,25 @@ def get_study_textbook(stb_id: str, db: Session = Depends(get_db)):
         "pdfPath": pdf_url.replace("/textbooks/", "") if pdf_url else None
     }
 @router.get("/api/study/chapters/{stb_id}")
-def get_chapters_by_textbook(stb_id: str, db: Session = Depends(get_db)):
+def get_chapters_by_textbook(stb_id: str, db: Session = Depends(get_db), current_user = Depends(optional_get_current_user)):
     print(f"[Study API] /api/study/chapters/{stb_id} called")
+
+    # Resolve the student from the authenticated user (token) so per-section
+    # completion can be hydrated from the server, not just localStorage.
+    student_id = None
+    if current_user is not None:
+        student_rec = db.query(StudentInfo).filter(StudentInfo.UserID == current_user.UserID).first()
+        student_id = student_rec.StudentID if student_rec else None
+
+    completed_section_ids = set()
+    if student_id:
+        completed_rows = db.query(StuSectionProgress.STBSectionID).filter(
+            StuSectionProgress.StudentID == student_id,
+            StuSectionProgress.STBID == stb_id,
+            StuSectionProgress.IsCompleted == True
+        ).all()
+        completed_section_ids = {r[0] for r in completed_rows}
+
     chapters = db.query(STBChapter).filter(STBChapter.STBID == stb_id).order_by(STBChapter.STBChapterID.asc()).all()
     print(f"[Study API] Found {len(chapters)} chapters for textbook: {stb_id}")
     
@@ -340,7 +358,8 @@ def get_chapters_by_textbook(stb_id: str, db: Session = Depends(get_db)):
                     "title": s.STBSectionTitle,
                     "chapterId": s.STBChapterID,
                     "startPage": s.STBSectionStartPage,
-                    "endPage": s.STBSectionEndPage
+                    "endPage": s.STBSectionEndPage,
+                    "isCompleted": s.STBSectionID in completed_section_ids
                 }
                 for s in sections
             ]
@@ -492,9 +511,9 @@ def get_presentation(stb_id: str, chapter_id: int, section_id: str, db: Session 
     print(f"[Study API] Query params - stb_id: '{stb_id}' (type: {type(stb_id)}), chapter_id: {chapter_id} (type: {type(chapter_id)}), section_id: '{section_id}' (type: {type(section_id)})")
     
     presentations = db.query(STBPresentation).filter(
-        STBPresentation.StbId == stb_id,
-        STBPresentation.StbChapterId == chapter_id,
-        STBPresentation.StbSectionId == section_id
+        STBPresentation.STBID == stb_id,
+        STBPresentation.STBChapterID == chapter_id,
+        STBPresentation.STBSectionID == section_id
     ).order_by(STBPresentation.SlideNumber.asc()).all()
     
     print(f"[Study API] Found {len(presentations)} presentations for section {section_id}")
@@ -503,7 +522,7 @@ def get_presentation(stb_id: str, chapter_id: int, section_id: str, db: Session 
         print(f"[Study API] Found {len(presentations)} presentation slides for section {section_id}")
         return [
             {
-                "slideId": str(p.SlideId),
+                "slideId": str(p.SlideID),
                 "slideNumber": p.SlideNumber,
                 "slideTitle": p.SlideTitle or "",
                 "basicPresentation": p.STBBasicPresentation or "",
@@ -534,30 +553,40 @@ class ProgressCompleteRequest(BaseModel):
 # THE FUNCTION - ALL CODE BELOW MUST BE INDENTED INSIDE IT
 # ============================================
 @router.post("/api/study/progress/complete")
-def mark_section_complete(request: ProgressCompleteRequest, db: Session = Depends(get_db)):
+def mark_section_complete(request: ProgressCompleteRequest, db: Session = Depends(get_db), current_user = Depends(optional_get_current_user)):
     print("=" * 50)
     print(f"[Study API] /api/study/progress/complete called")
     print(f"[Study API] Request data: {request}")
     print("=" * 50)
     
+    # Prefer the authenticated user's StudentID (from token) over the
+    # client-supplied studentId, which can be null/stale in localStorage.
+    student_id = request.studentId
+    if current_user is not None:
+        student_rec = db.query(StudentInfo).filter(StudentInfo.UserID == current_user.UserID).first()
+        if student_rec is not None:
+            student_id = student_rec.StudentID
+
+    if not student_id:
+        raise HTTPException(status_code=400, detail="Student identity not resolved")
+
     now = datetime.now()
     
     try:
         # =========================
         # DEBUG: Check if student exists
         # =========================
-        from models.StudentInfo import StudentInfo
-        student = db.query(StudentInfo).filter(StudentInfo.StudentID == request.studentId).first()
+        student = db.query(StudentInfo).filter(StudentInfo.StudentID == student_id).first()
         print(f"[DEBUG] Student found: {student is not None}")
         if not student:
-            print(f"[ERROR] Student not found with ID: {request.studentId}")
+            print(f"[ERROR] Student not found with ID: {student_id}")
         
         # =========================
         # 1. FIND OR CREATE SESSION
         # =========================
         print(f"[DEBUG] Looking for existing session...")
         active_session = db.query(StudySession).filter(
-            StudySession.StudentID == request.studentId,
+            StudySession.StudentID == student_id,
             StudySession.STBID == request.textbookId,
             StudySession.STBChapterID == request.chapterId,
             StudySession.EndedAt.is_(None)
@@ -568,7 +597,7 @@ def mark_section_complete(request: ProgressCompleteRequest, db: Session = Depend
         if not active_session:
             print(f"[DEBUG] Creating new study session...")
             active_session = StudySession(
-                StudentID=request.studentId,
+                StudentID=student_id,
                 STBID=request.textbookId,
                 STBChapterID=request.chapterId,
                 StartedAt=now,
@@ -586,7 +615,7 @@ def mark_section_complete(request: ProgressCompleteRequest, db: Session = Depend
         # =========================
         print(f"[DEBUG] Looking for existing progress record...")
         existing_progress = db.query(StuSectionProgress).filter(
-            StuSectionProgress.StudentID == request.studentId,
+            StuSectionProgress.StudentID == student_id,
             StuSectionProgress.STBID == request.textbookId,
             StuSectionProgress.STBChapterID == request.chapterId,
             StuSectionProgress.STBSectionID == request.sectionId
@@ -604,7 +633,7 @@ def mark_section_complete(request: ProgressCompleteRequest, db: Session = Depend
         else:
             print(f"[DEBUG] Creating new progress record...")
             new_progress = StuSectionProgress(
-                StudentID=request.studentId,
+                StudentID=student_id,
                 STBID=request.textbookId,
                 STBChapterID=request.chapterId,
                 STBSectionID=request.sectionId,
@@ -640,7 +669,7 @@ def mark_section_complete(request: ProgressCompleteRequest, db: Session = Depend
         # =========================
         print(f"[DEBUG] Verifying save...")
         verify_progress = db.query(StuSectionProgress).filter(
-            StuSectionProgress.StudentID == request.studentId,
+            StuSectionProgress.StudentID == student_id,
             StuSectionProgress.STBID == request.textbookId,
             StuSectionProgress.STBChapterID == request.chapterId,
             StuSectionProgress.STBSectionID == request.sectionId

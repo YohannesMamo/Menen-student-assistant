@@ -6,6 +6,7 @@ import {
   Clock, AlertCircle, X, Lock
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { API_BASE_URL } from '../config/api';
 
 interface Grade {
   gradeId: string;
@@ -72,7 +73,7 @@ const CompleteProfile: React.FC = () => {
       const id = user.studentId || user.userId;
       if (id) {
         setStudentId(id);
-        console.log('Student ID found:', id);
+
       } else {
         console.error('No student ID found in user object:', user);
         setError('Unable to identify student. Please log in again.');
@@ -83,13 +84,11 @@ const CompleteProfile: React.FC = () => {
       const storedStudentId = localStorage.getItem('studentId');
       if (storedStudentId) {
         setStudentId(storedStudentId);
-        console.log('Student ID from localStorage:', storedStudentId);
       } else {
         // If no studentId, try to use userId
         const userId = localStorage.getItem('userId');
         if (userId) {
           setStudentId(userId);
-          console.log('Using userId as studentId:', userId);
         } else {
           setError('Unable to identify student. Please log in again.');
           setIsLoading(false);
@@ -105,7 +104,7 @@ const CompleteProfile: React.FC = () => {
       if (!token) return;
       
       try {
-        const response = await fetch('/api/students/grades', {
+        const response = await fetch(`${API_BASE_URL}/api/students/grades`, {
           headers: { 
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
@@ -115,7 +114,6 @@ const CompleteProfile: React.FC = () => {
         if (response.ok) {
           const grades = await response.json();
           setAvailableGrades(grades);
-          console.log('Grades fetched:', grades);
         } else {
           // Fallback grades
           setAvailableGrades([
@@ -126,7 +124,7 @@ const CompleteProfile: React.FC = () => {
           ]);
         }
       } catch (error) {
-        console.log('Could not fetch grades, using defaults');
+
         setAvailableGrades([
           {gradeId: 'HIG9A', gradeDescription: 'Grade 9'},
           {gradeId: 'HIG10A', gradeDescription: 'Grade 10'},
@@ -146,7 +144,7 @@ const CompleteProfile: React.FC = () => {
       
       if (!token || !studentId) {
         if (!studentId) {
-          console.log('No studentId available yet');
+
           setIsLoading(false);
         }
         return;
@@ -154,20 +152,20 @@ const CompleteProfile: React.FC = () => {
       
       try {
         setError(null);
-        console.log(`Fetching profile for student ID: ${studentId}`);
+
         
-        const response = await fetch(`/api/profile/${studentId}`, {
+        const response = await fetch(`${API_BASE_URL}/api/profile/${studentId}`, {
           headers: { 
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
           }
         });
         
-        console.log('Response status:', response.status);
+
         
         if (response.ok) {
           const data = await response.json();
-          console.log('Fetched profile data:', data);
+
           
           setProfile(prev => ({
             ...prev,
@@ -196,9 +194,9 @@ const CompleteProfile: React.FC = () => {
           }
           setCompletedSections(completed);
           
-          console.log('Profile loaded, completed sections:', Array.from(completed));
+
         } else if (response.status === 404) {
-          console.log('Profile not found - student exists but needs to complete profile');
+
           // Don't set error, just show empty form for new profile
         } else {
           const errorText = await response.text();
@@ -328,23 +326,22 @@ const CompleteProfile: React.FC = () => {
     setIsSaving(true);
     setError(null);
     
-    const updateData = {
-      firstName: profile.firstName || null,
-      middleName: profile.middleName || null,
-      lastName: profile.lastName || null,
-      dateOfBirth: profile.dateOfBirth || null,
-      phoneMobile: profile.phoneMobile || null,
-      phoneResidence: profile.phoneResidence || null,
-      webAddress: profile.webAddress || null,
-      address: profile.address || null,
-      grade: profile.grade || null,
-      gender: profile.gender || null
-    };
+    const updateData: Record<string, any> = {};
+    if (profile.firstName) updateData.firstName = profile.firstName;
+    if (profile.middleName) updateData.middleName = profile.middleName;
+    if (profile.lastName) updateData.lastName = profile.lastName;
+    if (profile.dateOfBirth) updateData.dateOfBirth = profile.dateOfBirth;
+    if (profile.phoneMobile) updateData.phoneMobile = profile.phoneMobile;
+    if (profile.phoneResidence) updateData.phoneResidence = profile.phoneResidence;
+    if (profile.webAddress) updateData.webAddress = profile.webAddress;
+    if (profile.address) updateData.address = profile.address;
+    if (profile.grade) updateData.grade = profile.grade;
+    if (profile.gender) updateData.gender = profile.gender;
     
-    console.log('Submitting profile update:', updateData);
+
     
     try {
-      const response = await fetch(`/api/profile/${studentId}`, {
+      const response = await fetch(`${API_BASE_URL}/api/profile/${studentId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

@@ -62,17 +62,17 @@ const NationalExam: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">National Examinations</h1>
-        <p className="text-gray-600">Practice with real past national exams</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">National Examinations</h1>
+        <p className="text-gray-600 dark:text-gray-400">Practice with real past national exams</p>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl shadow-md p-6 mb-6">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md dark:shadow-gray-800/50 p-6 mb-6">
         <div className="grid md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Subject</label>
             <select
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
             >
@@ -83,9 +83,9 @@ const NationalExam: React.FC = () => {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Year</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Year</label>
             <select
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
             >
@@ -106,14 +106,14 @@ const NationalExam: React.FC = () => {
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {exams.map((exam) => (
-            <div key={exam.id} className="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow overflow-hidden">
-              <div className="bg-indigo-50 p-4 border-b">
-                <h3 className="font-semibold text-lg text-gray-800">{exam.subject}</h3>
+            <div key={exam.id} className="bg-white dark:bg-gray-800 rounded-xl shadow-md dark:shadow-gray-800/50 hover:shadow-lg transition-shadow overflow-hidden">
+              <div className="bg-indigo-50 dark:bg-indigo-900/30 p-4 border-b dark:border-gray-700">
+                <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-300">{exam.subject}</h3>
                 <div className="flex items-center gap-2 mt-1">
-                  <Calendar className="h-4 w-4 text-gray-500" />
-                  <span className="text-sm text-gray-600">{exam.year}</span>
+                  <Calendar className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                  <span className="text-sm text-gray-600 dark:text-gray-400">{exam.year}</span>
                   <span className={`px-2 py-0.5 rounded-full text-xs ${
-                    exam.type === 'National' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
+                    exam.type === 'National' ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400' : 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400'
                   }`}>
                     {exam.type}
                   </span>
@@ -123,16 +123,16 @@ const NationalExam: React.FC = () => {
               <div className="p-4">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-gray-500" />
-                    <span className="text-sm">{exam.totalQuestions} Questions</span>
+                    <FileText className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                    <span className="text-sm dark:text-gray-300">{exam.totalQuestions} Questions</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-gray-500" />
-                    <span className="text-sm">{exam.duration} min</span>
+                    <Clock className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                    <span className="text-sm dark:text-gray-300">{exam.duration} min</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Award className="h-4 w-4 text-gray-500" />
-                    <span className="text-sm">{exam.difficulty}</span>
+                    <Award className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                    <span className="text-sm dark:text-gray-300">{exam.difficulty}</span>
                   </div>
                 </div>
                 
@@ -150,9 +150,9 @@ const NationalExam: React.FC = () => {
       )}
 
       {exams.length === 0 && !loading && (
-        <div className="text-center py-12 bg-white rounded-xl">
-          <FileText className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-500">No exams found for the selected criteria.</p>
+        <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-xl">
+          <FileText className="h-16 w-16 text-gray-400 dark:text-gray-600 mx-auto mb-4" />
+          <p className="text-gray-500 dark:text-gray-400">No exams found for the selected criteria.</p>
         </div>
       )}
     </div>

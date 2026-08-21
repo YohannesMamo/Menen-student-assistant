@@ -28,3 +28,6 @@ class StudentInfo(Base):
     StuGender = Column(String(50))
     StuStatus = Column(String(10))
     UserID = Column(String(10), ForeignKey('users.UserID'))
+    ReportingPersonName = Column(String(100))
+    ReportingPersonPhone = Column(String(20))
+    ReportingPersonRelation = Column(String(50))

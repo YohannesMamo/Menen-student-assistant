@@ -78,14 +78,14 @@ const HighlightToolbar: React.FC<HighlightToolbarProps> = ({
   }
 
   const toolbarContent = (
-    <div className="bg-white rounded-lg shadow-2xl border border-slate-200 overflow-hidden">
+    <div className="bg-white dark:bg-gray-900 rounded-lg shadow-2xl border border-slate-200 dark:border-gray-700 overflow-hidden">
       {!showNoteInput && !showColorPicker && (
         <div className="p-2">
           {!existingHighlight ? (
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handleQuickHighlight('#FEF08A')}
-                className="px-3 py-1.5 text-xs bg-yellow-100 hover:bg-yellow-200 text-yellow-800 rounded transition-colors font-medium"
+                className="px-3 py-1.5 text-xs bg-yellow-100 dark:bg-yellow-900/40 hover:bg-yellow-200 dark:hover:bg-yellow-800 text-yellow-800 dark:text-yellow-200 rounded transition-colors font-medium"
                 title="Highlight Yellow"
               >
                 🖍️ Highlight
@@ -96,14 +96,14 @@ const HighlightToolbar: React.FC<HighlightToolbarProps> = ({
                     e.stopPropagation();
                     onCopy();
                   }}
-                  className="px-3 py-1.5 text-xs text-blue-600 hover:bg-blue-50 rounded transition-colors flex items-center gap-1"
+                  className="px-3 py-1.5 text-xs text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded transition-colors flex items-center gap-1"
                 >
                   📋 Copy
                 </button>
               )}
               <button
                 onClick={onClose}
-                className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50 rounded transition-colors"
+                className="px-3 py-1.5 text-xs text-slate-600 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-gray-800 rounded transition-colors"
               >
                 ✕
               </button>
@@ -112,7 +112,7 @@ const HighlightToolbar: React.FC<HighlightToolbarProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={handleAddNote}
-                className="px-3 py-1.5 text-xs text-indigo-600 hover:bg-indigo-50 rounded transition-colors flex items-center gap-1"
+                className="px-3 py-1.5 text-xs text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded transition-colors flex items-center gap-1"
               >
                 📝 Add Note
               </button>
@@ -122,7 +122,7 @@ const HighlightToolbar: React.FC<HighlightToolbarProps> = ({
                     e.stopPropagation();
                     onCopy();
                   }}
-                  className="px-3 py-1.5 text-xs text-blue-600 hover:bg-blue-50 rounded transition-colors flex items-center gap-1"
+                  className="px-3 py-1.5 text-xs text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded transition-colors flex items-center gap-1"
                 >
                   📋 Copy
                 </button>
@@ -133,14 +133,14 @@ const HighlightToolbar: React.FC<HighlightToolbarProps> = ({
                     onDeleteHighlight(existingHighlight.highlightId);
                     onClose();
                   }}
-                  className="px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded transition-colors"
+                  className="px-3 py-1.5 text-xs text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors"
                 >
                   🗑️ Delete
                 </button>
               )}
               <button
                 onClick={onClose}
-                className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50 rounded transition-colors"
+                className="px-3 py-1.5 text-xs text-slate-600 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-gray-800 rounded transition-colors"
               >
                 ✕
               </button>
@@ -151,7 +151,7 @@ const HighlightToolbar: React.FC<HighlightToolbarProps> = ({
 
       {showColorPicker && !showNoteInput && !existingHighlight && (
         <div className="p-2">
-          <div className="text-xs text-slate-500 mb-2 px-1">Choose color:</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400 mb-2 px-1">Choose color:</div>
           <div className="flex gap-2 px-1">
             {HIGHLIGHT_COLORS.map((colorOption) => (
               <button
@@ -163,10 +163,10 @@ const HighlightToolbar: React.FC<HighlightToolbarProps> = ({
               />
             ))}
           </div>
-          <div className="mt-2 pt-2 border-t border-slate-100">
+          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-gray-700">
             <button
               onClick={() => setShowColorPicker(false)}
-              className="w-full px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50 rounded transition-colors"
+              className="w-full px-3 py-1.5 text-xs text-slate-600 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-gray-800 rounded transition-colors"
             >
               Cancel
             </button>
@@ -176,14 +176,14 @@ const HighlightToolbar: React.FC<HighlightToolbarProps> = ({
 
       {showNoteInput && (
         <div className="p-3" onClick={(e) => e.stopPropagation()}>
-          <div className="text-xs text-slate-600 mb-2 font-medium">
+          <div className="text-xs text-slate-600 dark:text-gray-300 mb-2 font-medium">
             {existingHighlight ? 'Update note:' : 'Add note (optional):'}
           </div>
           <textarea
             value={highlightNote}
             onChange={(e) => setHighlightNote(e.target.value)}
             placeholder="Why is this important?"
-            className="w-full px-2 py-1.5 text-xs border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
+            className="w-full px-2 py-1.5 text-xs bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
             rows={2}
             autoFocus
           />
@@ -193,7 +193,7 @@ const HighlightToolbar: React.FC<HighlightToolbarProps> = ({
                 setShowNoteInput(false);
                 setShowColorPicker(false);
               }}
-              className="flex-1 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50 rounded transition-colors"
+              className="flex-1 px-3 py-1.5 text-xs text-slate-600 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-gray-800 rounded transition-colors"
             >
               Cancel
             </button>

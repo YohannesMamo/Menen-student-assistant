@@ -2,20 +2,35 @@ import warnings
 warnings.filterwarnings("ignore", message="Valid config keys have changed in V2")
 warnings.filterwarnings("ignore", category=UserWarning, module="pydantic")
 
-from fastapi import FastAPI
+import mimetypes
+mimetypes.add_type("image/webp", ".webp")
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 from pathlib import Path
-from core.config import settings   # <-- Import the global settings
+from core.config import settings
 import os
 import socketio
+from dotenv import load_dotenv 
+load_dotenv()
+from routes import contact
 
 # Import models and routes
 import models
-from routes import auth, quiz, student, textbooks, study, exams, quizzes, questions, profile, dashboard, students, chat, highlights
-
+from routes import auth, quiz, student, textbooks, study, exams, quizzes, questions, profile, dashboard, students, chat, highlights, eslce, evaluation
+from routes import evaluation_sms
 # Initialize app
-app = FastAPI(title="Menen Student Assistant API", version="1.0.0")
+app = FastAPI(title="MERP Student Assistant API", version="1.0.0")
+
+# Rate limiter setup
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # ==================== STATIC FILES MOUNTING ====================
 
@@ -51,7 +66,13 @@ print(f"✅ Mounted uploads directory at /files (path: {uploads_path})")
 
 sio = socketio.AsyncServer(
     async_mode='asgi',
-    cors_allowed_origins='*'
+    cors_allowed_origins=[
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:5173",
+        "https://menen-oshd-app.pxxl.click",
+        "https://menen-oshd-api.pxxl.click",
+    ]
 )
 socket_app = socketio.ASGIApp(sio, app)
 
@@ -59,17 +80,19 @@ socket_app = socketio.ASGIApp(sio, app)
 chat.init_socketio(sio)
 
 # ==================== CORS MIDDLEWARE ====================
-origins = [
-    "https://menen-oshs-app.pxxl.click",
-    "https://menenoshs-app.pxxl.click",
-    "http://localhost:3000",
-    "http://localhost:5173",
-]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://localhost:8000",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+        "https://menen-oshd-app.pxxl.click",
+        "https://menen-oshd-api.pxxl.click",
+    ],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -89,9 +112,13 @@ app.include_router(dashboard.router, tags=["Dashboard"])
 app.include_router(students.router, prefix="/api/students", tags=["Students"])
 app.include_router(chat.router, tags=["Chat"])
 app.include_router(highlights.router, tags=["Highlights"])
+app.include_router(contact.router)
+app.include_router(eslce.router, prefix="/api/eslce", tags=["ESLCE"])
+app.include_router(evaluation.router, tags=["Evaluation"])
+app.include_router(evaluation_sms.router, tags=["Evaluation SMS"])
 
 # ==================== ROOT ENDPOINT ====================
 
 @app.get("/")
 async def root():
-    return {"message": "Menen Student Assistant API"}
+    return {"message": "MERP Student Assistant API"}

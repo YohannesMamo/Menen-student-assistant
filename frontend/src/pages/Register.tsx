@@ -73,41 +73,41 @@ export default function Register({ setToken }: RegisterProps) {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f5f5f5' }}>
-      <div style={{ background: 'white', padding: '2rem', borderRadius: '8px', boxShadow: '0 2px 10px rgba(0,0,0,0.1)', width: '100%', maxWidth: '500px' }}>
-        <h2 style={{ marginBottom: '1.5rem', textAlign: 'center', color: '#333' }}>Register - Menen Student Assistant</h2>
-        {error && <div style={{ color: 'red', marginBottom: '1rem', textAlign: 'center' }}>{error}</div>}
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+      <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md w-full max-w-[500px]">
+        <h2 className="mb-6 text-center text-gray-800 dark:text-gray-100">Register - MERP Student Assistant</h2>
+        {error && <div className="text-red-600 dark:text-red-400 mb-4 text-center">{error}</div>}
         <form onSubmit={handleSubmit}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div className="grid grid-cols-2 gap-4">
             <div>
-              <label style={{ display: 'block', marginBottom: '0.5rem', color: '#555' }}>First Name</label>
-              <input type="text" name="FirstName" value={formData.FirstName} onChange={handleInputChange} style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} />
+              <label className="block mb-2 text-gray-600 dark:text-gray-400">First Name</label>
+              <input type="text" name="FirstName" value={formData.FirstName} onChange={handleInputChange} className="w-full p-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded" />
             </div>
             <div>
-              <label style={{ display: 'block', marginBottom: '0.5rem', color: '#555' }}>Middle Name</label>
-              <input type="text" name="MiddleName" value={formData.MiddleName} onChange={handleInputChange} style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} />
+              <label className="block mb-2 text-gray-600 dark:text-gray-400">Middle Name</label>
+              <input type="text" name="MiddleName" value={formData.MiddleName} onChange={handleInputChange} className="w-full p-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded" />
             </div>
           </div>
-          <div style={{ marginTop: '1rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', color: '#555' }}>Last Name</label>
-            <input type="text" name="LastName" value={formData.LastName} onChange={handleInputChange} style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} />
+          <div className="mt-4">
+            <label className="block mb-2 text-gray-600 dark:text-gray-400">Last Name</label>
+            <input type="text" name="LastName" value={formData.LastName} onChange={handleInputChange} className="w-full p-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded" />
           </div>
-          <div style={{ marginTop: '1rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', color: '#555' }}>Email *</label>
-            <input type="email" name="Email" value={formData.Email} onChange={handleInputChange} required style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} />
+          <div className="mt-4">
+            <label className="block mb-2 text-gray-600 dark:text-gray-400">Email *</label>
+            <input type="email" name="Email" value={formData.Email} onChange={handleInputChange} required className="w-full p-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded" />
           </div>
-          <div style={{ marginTop: '1rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', color: '#555' }}>Password *</label>
-            <input type="password" name="Password" value={formData.Password} onChange={handleInputChange} required style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} />
+          <div className="mt-4">
+            <label className="block mb-2 text-gray-600 dark:text-gray-400">Password *</label>
+            <input type="password" name="Password" value={formData.Password} onChange={handleInputChange} required className="w-full p-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded" />
           </div>
-          <div style={{ marginTop: '1rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', color: '#555' }}>Phone Mobile</label>
-            <input type="tel" name="PhoneMobile" value={formData.PhoneMobile} onChange={handleInputChange} style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px' }} />
+          <div className="mt-4">
+            <label className="block mb-2 text-gray-600 dark:text-gray-400">Phone Mobile</label>
+            <input type="tel" name="PhoneMobile" value={formData.PhoneMobile} onChange={handleInputChange} className="w-full p-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded" />
           </div>
-          <div style={{ marginTop: '1rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', color: '#555' }}>Grade *</label>
+          <div className="mt-4">
+            <label className="block mb-2 text-gray-600 dark:text-gray-400">Grade *</label>
             {loadingGrades ? (
-              <div style={{ padding: '0.75rem', color: '#999', border: '1px solid #ddd', borderRadius: '4px' }}>
+              <div className="p-3 text-gray-400 dark:text-gray-500 border border-gray-300 dark:border-gray-600 rounded">
                 Loading grades...
               </div>
             ) : (
@@ -116,13 +116,7 @@ export default function Register({ setToken }: RegisterProps) {
                 value={formData.GradeId}
                 onChange={handleSelectChange}
                 required
-                style={{
-                  width: '100%',
-                  padding: '0.75rem',
-                  border: '1px solid #ddd',
-                  borderRadius: '4px',
-                  backgroundColor: 'white',
-                }}
+                className="w-full p-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded"
               >
                 <option value="" disabled>
                   Select a grade
@@ -138,24 +132,13 @@ export default function Register({ setToken }: RegisterProps) {
           <button
             type="submit"
             disabled={loading || loadingGrades}
-            style={{
-              width: '100%',
-              marginTop: '1.5rem',
-              padding: '0.75rem',
-              backgroundColor: '#4CAF50',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-              fontSize: '1rem',
-              cursor: loading || loadingGrades ? 'not-allowed' : 'pointer',
-              opacity: loading || loadingGrades ? 0.7 : 1,
-            }}
+            className="w-full mt-6 p-3 bg-green-600 hover:bg-green-700 text-white border-0 rounded text-base disabled:opacity-70"
           >
             {loading ? 'Registering...' : 'Register'}
           </button>
         </form>
-        <p style={{ marginTop: '1rem', textAlign: 'center', color: '#666' }}>
-          Already have an account? <a href="/login" style={{ color: '#4CAF50' }}>Login</a>
+        <p className="mt-4 text-center text-gray-500 dark:text-gray-400">
+          Already have an account? <a href="/login" className="text-green-600 dark:text-green-400">Login</a>
         </p>
       </div>
     </div>

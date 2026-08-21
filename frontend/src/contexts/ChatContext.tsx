@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useRef, type ReactNode } from 'react';
 import { io, Socket } from 'socket.io-client';
 import axios from 'axios';
 
@@ -6,7 +6,7 @@ const SOCKET_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 interface Conversation {
   ConversationID: string;
-  Name: string | null;
+  CName: string | null;
   IsGroup: boolean;
   Participants: string[];
   LastMessage?: {
@@ -18,9 +18,9 @@ interface Conversation {
 
 interface Message {
   MessageID: string;
-  ConversationID: string;
+  MConversationID: string;     // Match DB
   SenderID: string;
-  Content: string;
+  MContent: string;            // Match DB
   SentAt: string;
   IsRead: boolean;
   FileURL?: string;
@@ -33,6 +33,7 @@ interface ChatContextType {
   messages: Message[];
   loading: boolean;
   socket: Socket | null;
+  userId: string | null;
   onlineUsers: Set<string>;
   selectConversation: (conv: Conversation) => void;
   joinConversation: (conversationId: string) => void;
@@ -47,11 +48,25 @@ const ChatContext = createContext<ChatContextType | undefined>(undefined);
 export const ChatProvider = ({ children }: { children: ReactNode }) => {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
+  const selectedConversationRef = useRef<Conversation | null>(null);
+  const pendingConversationRef = useRef<string | null>(null);
+  const socketRef = useRef<Socket | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [socket, setSocket] = useState<Socket | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    selectedConversationRef.current = selectedConversation;
+  }, [selectedConversation]);
+
+  const selectConversation = async (conv: Conversation) => {
+    setSelectedConversation(conv);
+    selectedConversationRef.current = conv;
+    await fetchMessages(conv.ConversationID);
+    joinConversation(conv.ConversationID);
+  };
 
   const fetchConversations = async () => {
     if (!userId) return;
@@ -68,48 +83,62 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const fetchMessages = async (conversationId: string) => {
-    if (!userId) return;
+  if (!userId) return;
+  
+  setLoading(true);
+  try {
+    const token = localStorage.getItem('token');
+    const res = await axios.get(`/api/chat/messages/${conversationId}?user_id=${userId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
     
-    setLoading(true);
-    try {
-      const token = localStorage.getItem('token');
-      const res = await axios.get(`/api/chat/messages/${conversationId}?user_id=${userId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setMessages(res.data);
-    } catch (error) {
-      console.error('Failed to fetch messages', error);
-    }
-    setLoading(false);
-  };
+    // Map DB fields to frontend-friendly if needed
+    const mappedMessages = res.data.map((msg: any) => ({
+      ...msg,
+      ConversationID: msg.MConversationID,   // alias for easier use
+      Content: msg.MContent
+    }));
+    
+    setMessages(mappedMessages);
+  } catch (error) {
+    console.error('Failed to fetch messages', error);
+  }
+  setLoading(false);
+};
 
-  const selectConversation = async (conv: Conversation) => {
-    setSelectedConversation(conv);
-    await fetchMessages(conv.ConversationID);
-    joinConversation(conv.ConversationID);
-  };
+  
 
   const joinConversation = (conversationId: string) => {
-    if (socket && userId) {
-      socket.emit('join_conversation', {
+    pendingConversationRef.current = conversationId;
+
+    if (socketRef.current && userId && socketRef.current.connected) {
+      socketRef.current.emit('join_conversation', {
         conversation_id: conversationId,
         user_id: userId
       });
+      pendingConversationRef.current = null;
+      console.log(`[Socket] Joined conversation room: ${conversationId}`);
+    } else {
+      console.warn('[Socket] Socket not connected yet or userId missing; will join once connected');
     }
   };
 
-  const sendMessage = (conversationId: string, content: string, fileUrl?: string, fileName?: string) => {
-    if (socket && userId) {
-      socket.emit('send_message', {
-        conversation_id: conversationId,
-        sender_id: userId,
-        content,
-        file_url: fileUrl,
-        file_name: fileName
-      });
+  const sendMessage = async (conversationId: string, content: string, fileUrl?: string) => {
+    if (!socket || !userId) {
+      throw new Error('Socket is not connected or userId is missing');
     }
-  };
 
+    const payload: any = {
+      conversation_id: conversationId,
+      sender_id: userId,
+      content,
+    };
+
+    if (fileUrl) payload.file_url = fileUrl;
+
+    socket.emit('send_message', payload);
+    return payload;
+  };
   const markAsRead = async (conversationId: string) => {
     if (!userId) return;
     
@@ -137,31 +166,37 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     });
     return res.data;
   };
+useEffect(() => {
+  const checkUserId = () => {
+    const studentData = localStorage.getItem('student');
+    let studentId = null;
 
-  useEffect(() => {
-    const checkUserId = () => {
-      const studentData = localStorage.getItem('student');
-      const studentId = localStorage.getItem('studentId');
-      const userIdFromStorage = studentId || (studentData ? JSON.parse(studentData).StudentID : null);
-      
-     
-      if (userIdFromStorage) {
-        console.log('[ChatContext] Setting userId:', userIdFromStorage);
-        setUserId(userIdFromStorage);
-      } else {
-        console.log('[ChatContext] No student data found in localStorage');
+    if (studentData) {
+      try {
+        const parsed = JSON.parse(studentData);
+        studentId = parsed.StudentID;
+      } catch (e) {
+        console.error('Failed to parse student data', e);
       }
-    };
+    }
 
-    // Check immediately on mount
-    checkUserId();
+    if (!studentId) {
+      studentId = localStorage.getItem('studentId');
+    }
 
-    // Set up an interval to re-check localStorage every 2 seconds
-    // This handles the case where user logs in after ChatContext mounts
-    const interval = setInterval(checkUserId, 2000);
+    if (studentId) {
+      console.log('[ChatContext] Setting StudentID:', studentId);
+      setUserId(studentId);
+    } else {
+      console.log('[ChatContext] No StudentID found in localStorage');
+    }
+  };
 
-    return () => clearInterval(interval);
-  }, []);
+  checkUserId();
+  const interval = setInterval(checkUserId, 2000);
+
+  return () => clearInterval(interval);
+}, []);
 
   useEffect(() => {
     if (!userId) {
@@ -178,7 +213,21 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
 
     newSocket.on('connect', () => {
       console.log('[ChatContext] Socket.IO connected:', newSocket.id);
+      socketRef.current = newSocket;
       newSocket.emit('register_user', { user_id: userId });
+
+      if (pendingConversationRef.current) {
+        newSocket.emit('join_conversation', {
+          conversation_id: pendingConversationRef.current,
+          user_id: userId
+        });
+        pendingConversationRef.current = null;
+      } else if (selectedConversationRef.current?.ConversationID) {
+        newSocket.emit('join_conversation', {
+          conversation_id: selectedConversationRef.current.ConversationID,
+          user_id: userId
+        });
+      }
     });
 
     newSocket.on('disconnect', () => {
@@ -188,16 +237,20 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     newSocket.on('new_message', (data: Message) => {
       console.log('[ChatContext] New message received:', data);
 
-      setSelectedConversation((currentConv) => {
-        if (currentConv?.ConversationID === data.ConversationID) {
-          setMessages((prev) => [...prev, data]);
-          axios.post(`/api/chat/conversations/${data.ConversationID}/read`, {}, {
-            params: { user_id: userId },
-            headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-          }).catch(console.error);
-        }
-        return currentConv;
-      });
+      const activeConversationId = selectedConversationRef.current?.ConversationID;
+      if (activeConversationId === data.MConversationID) {
+        setMessages((prev) => {
+          if (prev.some((msg) => msg.MessageID === data.MessageID)) {
+            return prev;
+          }
+          return [...prev, data];
+        });
+
+        axios.post(`/api/chat/conversations/${data.MConversationID}/read`, {}, {
+          params: { user_id: userId },
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+        }).catch(console.error);
+      }
 
       fetchConversations();
     });
@@ -231,17 +284,28 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     });
 
     setSocket(newSocket);
+    socketRef.current = newSocket;
 
     return () => {
+      if (socketRef.current === newSocket) {
+        socketRef.current = null;
+      }
       newSocket.disconnect();
     };
   }, [userId]);
 
   // NEW: Re-register user when userId becomes available AFTER socket was already connected
   useEffect(() => {
-    if (socket && userId) {
+    if (socketRef.current && userId && socketRef.current.connected) {
       console.log('[ChatContext] userId now available, emitting register_user for:', userId);
-      socket.emit('register_user', { user_id: userId });
+      socketRef.current.emit('register_user', { user_id: userId });
+
+      if (selectedConversationRef.current?.ConversationID) {
+        socketRef.current.emit('join_conversation', {
+          conversation_id: selectedConversationRef.current.ConversationID,
+          user_id: userId
+        });
+      }
     }
   }, [socket, userId]);
 
@@ -258,6 +322,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
       messages,
       loading,
       socket,
+      userId,
       onlineUsers,
       selectConversation,
       joinConversation,
@@ -270,7 +335,15 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     </ChatContext.Provider>
   );
 };
-
+export const useChatContext = () => {
+  const context = useContext(ChatContext);
+  
+  if (context === undefined) {
+    throw new Error('useChatContext must be used within a ChatProvider');
+  }
+  
+  return context;
+};
 export const useChat = () => {
   const context = useContext(ChatContext);
   if (context === undefined) {
@@ -278,3 +351,4 @@ export const useChat = () => {
   }
   return context;
 };
+export { ChatContext };

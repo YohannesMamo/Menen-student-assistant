@@ -20,3 +20,4 @@ class ExamSession(Base):
     CorrectAnswers = Column(Integer)
     WrongAnswers = Column(Integer)
     TimeSpentSeconds = Column(Integer)
+    AttemptNumber = Column(Integer)

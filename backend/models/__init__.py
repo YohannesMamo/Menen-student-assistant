@@ -48,3 +48,17 @@ from models.STBPresentation import STBPresentation
 from models.MessageRead import MessageRead
 from models.TextHighlight import TextHighlight
 from models.StudyBookmark import StudyBookmark
+from models.EvaluationConfig import EvaluationConfig
+
+# ESLCE Integration Models
+from models.EslceSubject import EslceSubject
+from models.EslceQuestionType import EslceQuestionType
+from models.EslceQuestion import EslceQuestion
+from models.EslceQuestionOption import EslceQuestionOption
+from models.EslceExam import EslceExam
+from models.EslceExamQuestion import EslceExamQuestion
+from models.EslceStudentSession import EslceStudentSession
+from models.EslceStudentResponse import EslceStudentResponse
+from models.EslcePassage import EslcePassage
+from models.EslceQuestionPassage import EslceQuestionPassage
+from models.EslceQuestionImage import EslceQuestionImage

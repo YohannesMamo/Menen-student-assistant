@@ -6,9 +6,11 @@ from database import get_db
 from models.Quiz import Quiz
 from models.QuizOption import QuizOption
 from models.QuizSession import QuizSession
+from models.StuQzAnswer import StuQzAnswer
 from models.StudentInfo import StudentInfo
 from fastapi.security import OAuth2PasswordBearer
 import uuid
+import random
 from datetime import datetime
 
 router = APIRouter()
@@ -17,7 +19,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/token")
 
 def get_student_id(db: Session = Depends(get_db), token: str = Depends(oauth2_scheme)):
     from routes.students import get_current_user_id
-    user_id = get_current_user_id(token)
+    user_id = get_current_user_id(token=token, db=db)
     student = db.query(StudentInfo).filter(StudentInfo.UserID == user_id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
@@ -92,8 +94,20 @@ def start_quiz(request: QuizStartRequest, db: Session = Depends(get_db), student
     if not quizzes:
         raise HTTPException(status_code=404, detail="No questions found for this section")
     
+    # Count previous attempts for this student+section to log attempt number
+    attempt_count = db.query(QuizSession).filter(
+        QuizSession.StudentID == student_id,
+        QuizSession.STBID == request.textbookId,
+        QuizSession.SectionID == request.sectionId
+    ).count()
+    current_attempt = attempt_count + 1
+    print(f"[Quizzes API] Attempt #{current_attempt} for student {student_id} on section {request.sectionId}")
+    
     # Get the first quiz to extract metadata
     first_quiz = quizzes[0]
+    
+    # Shuffle questions to prevent guessing from previous attempts
+    random.shuffle(quizzes)
     
     # Create a QuizSession
     session_id = str(uuid.uuid4())
@@ -106,17 +120,20 @@ def start_quiz(request: QuizStartRequest, db: Session = Depends(get_db), student
         SessionType="Quiz",
         StartedAt=datetime.now(),
         TotalQuestions=len(quizzes),
-        TimeSpentSeconds=0
+        TimeSpentSeconds=0,
+        AttemptNumber=current_attempt
     )
     db.add(session)
     db.commit()
     
-    print(f"[Quizzes API] Created session: {session_id} with {len(quizzes)} questions")
+    print(f"[Quizzes API] Created session: {session_id} with {len(quizzes)} questions (attempt #{current_attempt})")
     
-    # Format all questions properly
+    # Format all questions properly - shuffle options within each question
     questions = []
     for quiz in quizzes:
         options = db.query(QuizOption).filter(QuizOption.QuizID == quiz.QuizID).all()
+        # Shuffle options so correct answer position changes between attempts
+        random.shuffle(options)
         questions.append({
             "questionId": quiz.QuizID,
             "text": quiz.QzText,
@@ -128,7 +145,8 @@ def start_quiz(request: QuizStartRequest, db: Session = Depends(get_db), student
     return {
         "sessionId": session_id,
         "questions": questions,
-        "timeLimitMinutes": first_quiz.TimeLimitMinutes
+        "timeLimitMinutes": first_quiz.TimeLimitMinutes,
+        "attemptNumber": current_attempt
     }
 
 @router.post("/api/quizzes/submit")
@@ -221,6 +239,36 @@ def submit_quiz(request: QuizSubmitRequest, db: Session = Depends(get_db)):
     
     percentage = int((correct_count / total_questions) * 100) if total_questions > 0 else 0
     
+    # Log individual answers to StuQzAnswer for metrics tracking
+    for result in results:
+        existing = db.query(StuQzAnswer).filter(
+            StuQzAnswer.SessionID == session.SessionID,
+            StuQzAnswer.QuizID == result["questionId"],
+            StuQzAnswer.StudentID == session.StudentID
+        ).first()
+        
+        if existing:
+            existing.SQZAnswer = result["yourAnswer"]
+            existing.SQZPoints = result["pointsEarned"]
+            existing.IsCorrect = result["isCorrect"]
+            existing.AnsweredAt = datetime.now()
+        else:
+            answer_record = StuQzAnswer(
+                SQZAnswerID=str(uuid.uuid4())[:10],
+                QuizID=result["questionId"],
+                StudentID=session.StudentID,
+                SQZAnswer=result["yourAnswer"],
+                SQZPoints=result["pointsEarned"],
+                IsCorrect=result["isCorrect"],
+                AnsweredAt=datetime.now(),
+                SessionID=session.SessionID,
+                QuestionOrder=results.index(result)
+            )
+            db.add(answer_record)
+    
+    db.commit()
+    print(f"[Quizzes API] Logged {len(results)} answers to StuQzAnswer for session {session.SessionID}")
+    
     return {
         "sessionId": request.sessionId,
         "totalQuestions": total_questions,
@@ -229,6 +277,7 @@ def submit_quiz(request: QuizSubmitRequest, db: Session = Depends(get_db)):
         "totalScore": total_score,
         "percentage": percentage,
         "performanceLevel": "Excellent" if percentage >= 80 else "Good" if percentage >= 60 else "Needs Improvement",
+        "attemptNumber": session.AttemptNumber or 1,
         "timeSpent": {
             "seconds": request.timeSpentSeconds,
             "formatted": f"{request.timeSpentSeconds // 60}:{str(request.timeSpentSeconds % 60).zfill(2)}"

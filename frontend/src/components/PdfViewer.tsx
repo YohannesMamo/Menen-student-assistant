@@ -10,6 +10,7 @@ import '@react-pdf-viewer/core/lib/styles/index.css';
 import '@react-pdf-viewer/highlight/lib/styles/index.css';
 import '@react-pdf-viewer/zoom/lib/styles/index.css';
 import '@react-pdf-viewer/default-layout/lib/styles/index.css';
+import * as pdfjsLib from 'pdfjs-dist';
 
 const viewerStyles = `
   .rpv-core__page {
@@ -60,6 +61,8 @@ const PdfViewer = React.forwardRef<PdfViewerRef, PdfViewerProps>(({
   const [totalPages, setTotalPages] = useState(0);
   const [currentScale, setCurrentScale] = useState(scale);
   const zoomPluginRef = useRef<any>(null);
+  const docRef = useRef<any>(null);
+  const docUrlRef = useRef<string | null>(null);
 
   const pageNavigationPluginInstance = pageNavigationPlugin();
   const { jumpToPage } = pageNavigationPluginInstance;
@@ -79,17 +82,53 @@ const PdfViewer = React.forwardRef<PdfViewerRef, PdfViewerProps>(({
 
   const defaultLayoutPluginInstance = defaultLayoutPlugin();
 
+  const getPdfDocument = async () => {
+    try {
+      if (!fileUrl) return null;
+      if (docRef.current && docUrlRef.current === fileUrl) return docRef.current;
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
+      const loadingTask = pdfjsLib.getDocument({ url: fileUrl });
+      const doc = await loadingTask.promise;
+      docRef.current = doc;
+      docUrlRef.current = fileUrl;
+      return doc;
+    } catch (err) {
+      console.error('[PdfViewer] Failed to load PDF document:', err);
+      return null;
+    }
+  };
+
+  const extractPageText = async (pageNumber: number): Promise<string> => {
+    try {
+      const doc = await getPdfDocument();
+      if (!doc) return '';
+      const page = await doc.getPage(pageNumber);
+      const content = await page.getTextContent();
+      let text = '';
+      for (const item of content.items as any[]) {
+        if (item && item.str) {
+          text += item.str;
+          text += item.hasEOL ? '\n' : ' ';
+        }
+      }
+      return text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+    } catch (err) {
+      console.error(`[PdfViewer] Failed to extract text from page ${pageNumber}:`, err);
+      return '';
+    }
+  };
+
   React.useImperativeHandle(ref, () => ({
     jumpToPage: (pageIndex: number) => {
       jumpToPage(pageIndex);
     },
-    getCurrentPageText: async () => '',
-    getPageText: async () => '',
+    getCurrentPageText: async () => extractPageText(currentPageNumber),
+    getPageText: async (pageIndex: number) => extractPageText(pageIndex + 1),
     getCurrentPageNumber: () => currentPageNumber,
     getCurrentPage: () => currentPageNumber,
     getTotalPages: () => totalPages,
     getScale: () => currentScale,
-  }), [currentPageNumber, totalPages, currentScale, jumpToPage]);
+  }), [currentPageNumber, totalPages, currentScale, jumpToPage, fileUrl]);
 
   const handleDocumentLoad = (e: any) => {
     setTotalPages(e.doc.numPages);
@@ -120,12 +159,21 @@ const PdfViewer = React.forwardRef<PdfViewerRef, PdfViewerProps>(({
     }
   }, [scale]);
 
+  useEffect(() => {
+    return () => {
+      if (docRef.current && docRef.current.destroy) {
+        docRef.current.destroy();
+      }
+      docRef.current = null;
+      docUrlRef.current = null;
+    };
+  }, [fileUrl]);
+
   return (
-    <div className="pdf-viewer-container h-full flex flex-col bg-gray-100 rounded-lg overflow-hidden shadow-inner">
+    <div className="pdf-viewer-container h-full flex flex-col bg-gray-100 dark:bg-gray-900 rounded-lg overflow-hidden shadow-inner">
       <style>{viewerStyles}</style>
       <div className="flex-1 overflow-hidden relative">
-        <Worker workerUrl={`https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js`}>
-debugger;			
+        <Worker workerUrl="/pdf.worker.min.js">
           <Viewer
             key={`${fileUrl}-${currentScale}`}
             fileUrl={fileUrl}

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Loader2, Trash2, Edit3, MessageSquare, ExternalLink, Filter } from 'lucide-react';
-
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 interface Highlight {
   highlightId: string;
   studentId: string;
@@ -74,7 +74,7 @@ const HighlightsPanel: React.FC<HighlightsPanelProps> = ({
   const updateHighlight = async (highlightId: string, color: string, note: string) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/highlights/${highlightId}`, {
+      const response = await fetch(`${API_BASE}/api/highlights/${highlightId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -102,7 +102,7 @@ const HighlightsPanel: React.FC<HighlightsPanelProps> = ({
     if (!confirm('Delete this highlight?')) return;
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/highlights/${highlightId}`, {
+      const response = await fetch(`${API_BASE}/api/highlights/${highlightId}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -140,16 +140,16 @@ const HighlightsPanel: React.FC<HighlightsPanelProps> = ({
   const uniqueSections = Array.from(new Set(highlights.map(h => h.sectionId)));
 
   return (
-    <div className="h-full flex flex-col bg-gradient-to-br from-slate-50 to-indigo-50">
-      <div className="p-3 border-b border-slate-200 bg-white">
+    <div className="h-full flex flex-col bg-gradient-to-br from-slate-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
+      <div className="p-3 border-b border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-900">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="font-semibold text-slate-700 flex items-center gap-2">
+          <h3 className="font-semibold text-slate-700 dark:text-gray-200 flex items-center gap-2">
             <span className="text-xl">📝</span> My Highlights
           </h3>
           <button
             onClick={() => setShowFilters(!showFilters)}
             className={`p-1.5 rounded transition-colors ${
-              showFilters ? 'bg-indigo-100 text-indigo-600' : 'hover:bg-slate-100 text-slate-500'
+              showFilters ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400' : 'hover:bg-slate-100 dark:hover:bg-gray-800 text-slate-500 dark:text-gray-400'
             }`}
           >
             <Filter size={14} />
@@ -161,7 +161,7 @@ const HighlightsPanel: React.FC<HighlightsPanelProps> = ({
             <select
               value={filterColor || ''}
               onChange={(e) => setFilterColor(e.target.value || null)}
-              className="flex-1 px-2 py-1.5 text-xs border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="flex-1 px-2 py-1.5 text-xs bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
               <option value="">All Colors</option>
               {HIGHLIGHT_COLORS.map(c => (
@@ -172,7 +172,7 @@ const HighlightsPanel: React.FC<HighlightsPanelProps> = ({
               <select
                 value={filterSection || ''}
                 onChange={(e) => setFilterSection(e.target.value || null)}
-                className="flex-1 px-2 py-1.5 text-xs border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="flex-1 px-2 py-1.5 text-xs bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500"
               >
                 <option value="">All Sections</option>
                 {uniqueSections.map(s => (
@@ -207,12 +207,12 @@ const HighlightsPanel: React.FC<HighlightsPanelProps> = ({
       <div className="flex-1 overflow-auto p-3 space-y-3">
         {loading ? (
           <div className="flex justify-center py-8">
-            <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
+            <Loader2 className="h-6 w-6 animate-spin text-indigo-600 dark:text-indigo-400" />
           </div>
         ) : filteredHighlights.length === 0 ? (
           <div className="text-center py-8">
             <div className="text-4xl mb-2">✨</div>
-            <p className="text-slate-500 text-sm">
+            <p className="text-slate-500 dark:text-slate-400 text-sm">
               {highlights.length === 0
                 ? 'No highlights yet. Select text in the PDF to create one!'
                 : 'No highlights match the current filter.'}
@@ -222,7 +222,7 @@ const HighlightsPanel: React.FC<HighlightsPanelProps> = ({
           filteredHighlights.map(highlight => (
             <div
               key={highlight.highlightId}
-              className="bg-white rounded-lg border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+              className="bg-white dark:bg-gray-800 rounded-lg border border-slate-200 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
               <div
                 className="h-2"
@@ -242,7 +242,7 @@ const HighlightsPanel: React.FC<HighlightsPanelProps> = ({
                   <div className="flex gap-1">
                     <button
                       onClick={() => onNavigateToHighlight(highlight.chapterId, highlight.sectionId, highlight.pageNumber)}
-                      className="p-1 hover:bg-indigo-50 rounded text-indigo-600 transition-colors"
+                      className="p-1 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded text-indigo-600 dark:text-indigo-400 transition-colors"
                       title="Go to this highlight"
                     >
                       <ExternalLink size={12} />
@@ -252,14 +252,14 @@ const HighlightsPanel: React.FC<HighlightsPanelProps> = ({
                         setEditingHighlight(highlight.highlightId);
                         setEditNote(highlight.note || '');
                       }}
-                      className="p-1 hover:bg-slate-100 rounded text-slate-500 transition-colors"
+                      className="p-1 hover:bg-slate-100 dark:hover:bg-gray-700 rounded text-slate-500 dark:text-slate-400 transition-colors"
                       title="Edit"
                     >
                       <Edit3 size={12} />
                     </button>
                     <button
                       onClick={() => deleteHighlight(highlight.highlightId)}
-                      className="p-1 hover:bg-red-50 rounded text-red-500 transition-colors"
+                      className="p-1 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500 transition-colors"
                       title="Delete"
                     >
                       <Trash2 size={12} />
@@ -267,30 +267,30 @@ const HighlightsPanel: React.FC<HighlightsPanelProps> = ({
                   </div>
                 </div>
 
-                <p className="text-sm text-slate-700 line-clamp-3 mb-2 italic">
+                <p className="text-sm text-slate-700 dark:text-gray-300 line-clamp-3 mb-2 italic">
                   "{highlight.textContent}"
                 </p>
 
                 {highlight.note && (
-                  <div className="flex items-start gap-2 bg-slate-50 p-2 rounded text-xs">
-                    <MessageSquare size={12} className="text-slate-400 mt-0.5 flex-shrink-0" />
-                    <p className="text-slate-600">{highlight.note}</p>
+                  <div className="flex items-start gap-2 bg-slate-50 dark:bg-gray-900 p-2 rounded text-xs">
+                    <MessageSquare size={12} className="text-slate-400 dark:text-slate-500 mt-0.5 flex-shrink-0" />
+                    <p className="text-slate-600 dark:text-gray-400">{highlight.note}</p>
                   </div>
                 )}
 
                 {editingHighlight === highlight.highlightId && (
-                  <div className="mt-2 p-2 bg-indigo-50 rounded">
+                  <div className="mt-2 p-2 bg-indigo-50 dark:bg-indigo-900/30 rounded">
                     <textarea
                       value={editNote}
                       onChange={(e) => setEditNote(e.target.value)}
                       placeholder="Add a note..."
-                      className="w-full px-2 py-1.5 text-xs border border-indigo-200 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
+                      className="w-full px-2 py-1.5 text-xs bg-white dark:bg-gray-800 border border-indigo-200 dark:border-indigo-800 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
                       rows={2}
                     />
                     <div className="flex gap-2 mt-2">
                       <button
                         onClick={() => setEditingHighlight(null)}
-                        className="flex-1 px-2 py-1 text-xs text-slate-600 hover:bg-slate-100 rounded"
+                        className="flex-1 px-2 py-1 text-xs text-slate-600 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-gray-800 rounded"
                       >
                         Cancel
                       </button>
@@ -304,7 +304,7 @@ const HighlightsPanel: React.FC<HighlightsPanelProps> = ({
                   </div>
                 )}
 
-                <div className="mt-2 flex items-center justify-between text-xs text-slate-400">
+                <div className="mt-2 flex items-center justify-between text-xs text-slate-400 dark:text-slate-500">
                   <span>Page {highlight.pageNumber}</span>
                   <span>{new Date(highlight.createdAt).toLocaleDateString()}</span>
                 </div>

@@ -73,8 +73,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setLoading(false);
   }, []);
 
+  const AUTH_KEYS = ['token', 'userId', 'userEmail', 'userRole', 'studentId', 'userName', 'subscriptionStatus'];
+
   const login = (newToken: string, userData: User) => {
-    // Store all data in localStorage
+    AUTH_KEYS.forEach(k => localStorage.removeItem(k));
     localStorage.setItem('token', newToken);
     localStorage.setItem('userId', userData.userId);
     localStorage.setItem('userEmail', userData.email);
@@ -85,16 +87,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     if (userData.firstName) {
       localStorage.setItem('userName', userData.firstName);
     }
-    if (userData.subscriptionStatus) {  // ← ADD THIS
-    localStorage.setItem('subscriptionStatus', userData.subscriptionStatus);
-  }
-    // Immediately update the user state - NO REFRESH NEEDED!
+    if (userData.subscriptionStatus) {
+      localStorage.setItem('subscriptionStatus', userData.subscriptionStatus);
+    }
     setToken(newToken);
     setUser(userData);
   };
 
   const logout = () => {
-    localStorage.clear();
+    AUTH_KEYS.forEach(k => localStorage.removeItem(k));
     setToken(null);
     setUser(null);
   };

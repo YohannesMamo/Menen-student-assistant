@@ -12,6 +12,7 @@ from models.MessageRead import MessageRead
 from models.Conversation import Conversation
 from models.ConversationParticipant import ConversationParticipant
 from models.StudentInfo import StudentInfo
+from fastapi import Request  # ✅ Add this import
 
 router = APIRouter()
 
@@ -24,14 +25,14 @@ class ConversationCreate(BaseModel):
 
 class MessageCreate(BaseModel):
     ConversationID: str
-    Content: str
+    MContent: str
     FileURL: Optional[str] = None
 
 class MessageResponse(BaseModel):
     MessageID: str
     ConversationID: str
     SenderID: str
-    Content: str
+    MContent: str
     SentAt: datetime
     IsRead: bool
     FileURL: Optional[str] = None
@@ -41,6 +42,13 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 # Online users tracking
 online_users = set()  # Store user IDs
 user_sessions = {}  # Map user ID to socket IDs
+
+
+def get_message_rooms(conversation_id: str, participant_ids: List[str]) -> List[str]:
+    """Return all socket rooms that should receive a new chat message."""
+    rooms = {f"conv_{conversation_id}"}
+    rooms.update(f"user_{user_id}" for user_id in participant_ids)
+    return sorted(rooms)
 
 @router.post("/api/chat/conversations")
 def create_conversation(data: ConversationCreate, db: Session = Depends(get_db)):
@@ -98,11 +106,11 @@ def get_user_conversations(user_id: str, db: Session = Depends(get_db)):
             
             conversations.append({
                 "ConversationID": str(conv.ConversationID),
-                "Name": conv.CName,
+                "CName": conv.CName,
                 "IsGroup": conv.IsGroup,
                 "Participants": [pt.CPUserID for pt in participants],
                 "LastMessage": {
-                    "Content": last_msg.Content if last_msg else None,
+                    "MContent": last_msg.MContent if last_msg else None,
                     "SentAt": last_msg.SentAt if last_msg else None,
                     "SenderID": last_msg.SenderID if last_msg else None
                 } if last_msg else None
@@ -116,7 +124,7 @@ def get_messages(conversation_id: str, user_id: str, limit: int = 50, offset: in
     conv_uuid = uuid.UUID(conversation_id)
     
     messages = db.query(Message).filter(
-        Message.ConversationID == conv_uuid
+        Message.MConversationID == conv_uuid
     ).order_by(Message.SentAt.desc()).limit(limit).offset(offset).all()
     
     message_reads = db.query(MessageRead).filter(
@@ -129,12 +137,12 @@ def get_messages(conversation_id: str, user_id: str, limit: int = 50, offset: in
     return [
         {
             "MessageID": str(msg.MessageID),
-            "ConversationID": str(msg.ConversationID),
+            "MConversationID": str(msg.MConversationID),
             "SenderID": msg.SenderID,
-            "Content": msg.Content,
+            "MContent": msg.MContent,
             "SentAt": msg.SentAt.isoformat() if msg.SentAt else None,
             "IsRead": str(msg.MessageID) in read_message_ids,
-            "FileURL": msg.Content if msg.Content.startswith('/files/') else None
+            "FileURL": msg.MContent if msg.MContent.startswith('/files/') else None
         }
         for msg in reversed(messages)
     ]
@@ -147,8 +155,8 @@ async def upload_file(file: UploadFile = File(...)):
     file_path = os.path.join(UPLOAD_DIR, file_name)
     
     async with aiofiles.open(file_path, 'wb') as f:
-        content = await file.read()
-        await f.write(content)
+        MContent = await file.read()
+        await f.write(MContent)
     
     return {"FileURL": f"/files/chat_files/{file_name}", "FileName": file.filename}
 
@@ -165,7 +173,7 @@ def get_participants(conversation_id: str, db: Session = Depends(get_db)):
 def mark_as_read(conversation_id: str, user_id: str, db: Session = Depends(get_db)):
     conv_uuid = uuid.UUID(conversation_id)
     unread_messages = db.query(Message).filter(
-        Message.ConversationID == conv_uuid,
+        Message.MConversationID == conv_uuid,
         Message.SenderID != user_id
     ).all()
     
@@ -221,80 +229,144 @@ def init_socketio(sio):
     
     @sio.event
     async def join_conversation(sid, data):
-        conversation_id = data.get('conversation_id')
-        user_id = data.get('user_id')
+        conversation_id = data.get('conversation_id') or data.get('conversationId')
+        user_id = data.get('user_id') or data.get('userId')
         print(f"[SocketIO] {user_id} joining conversation {conversation_id}")
+        if not conversation_id:
+            await sio.emit('error', {'message': 'Missing conversation ID for join_conversation'}, room=sid)
+            return
         await sio.enter_room(sid, f"conv_{conversation_id}")
         await sio.emit('user_joined', {'user_id': user_id, 'conversation_id': conversation_id}, room=f"conv_{conversation_id}")
     
     @sio.event
     async def leave_conversation(sid, data):
-        conversation_id = data.get('conversation_id')
-        user_id = data.get('user_id')
+        conversation_id = data.get('conversation_id') or data.get('conversationId')
+        user_id = data.get('user_id') or data.get('userId')
         print(f"[SocketIO] {user_id} leaving conversation {conversation_id}")
+        if not conversation_id:
+            await sio.emit('error', {'message': 'Missing conversation ID for leave_conversation'}, room=sid)
+            return
         await sio.leave_room(sid, f"conv_{conversation_id}")
         await sio.emit('user_left', {'user_id': user_id, 'conversation_id': conversation_id}, room=f"conv_{conversation_id}")
-    
+
+
+   #################################################### 
     @sio.event
     async def send_message(sid, data):
-        from database import SessionLocal
-        
-        conversation_id = data.get('conversation_id')
-        sender_id = data.get('sender_id')
-        content = data.get('content')
-        file_url = data.get('file_url')
-        
-        print(f"[SocketIO] Message from {sender_id} to {conversation_id}: {content[:50] if content else 'file'}")
-        
-        conv_uuid = uuid.UUID(conversation_id)
-        
-        db = SessionLocal()
+        """Handle sending a new message"""
+        db = None  # Initialize db variable
         try:
-            # Let model handle UUID generation
+            # Debug prints
+            print(f"📩 Received data: {data}")
+            
+            conversation_id = data.get('conversation_id') or data.get('conversationId')
+            sender_id = data.get('sender_id') or data.get('senderId')
+            content = data.get('content')
+            file_url = data.get('file_url') or data.get('fileUrl')
+            sender_type = data.get('senderType', 'student')
+            
+            # Debug content
+            print(f"📝 Content: '{content}' (type: {type(content)}) file_url: '{file_url}'")
+            
+            if not conversation_id or not sender_id:
+                await sio.emit('error', {'message': 'Missing conversation ID or sender ID'}, room=sid)
+                return
+            
+            if content is None and not file_url:
+                print("❌ Message payload missing content and file_url")
+                await sio.emit('error', {'message': 'Message content or file URL is required'}, room=sid)
+                return
+            
+            db = next(get_db())
+            
+            try:
+                conv_uuid = uuid.UUID(conversation_id)
+            except ValueError:
+                await sio.emit('error', {'message': 'Invalid conversation ID'}, room=sid)
+                if db:
+                    db.close()
+                return
+            
+            # Verify conversation exists
+            conversation = db.query(Conversation).filter(
+                Conversation.ConversationID == conv_uuid
+            ).first()
+            
+            if not conversation:
+                await sio.emit('error', {'message': 'Conversation not found'}, room=sid)
+                if db:
+                    db.close()
+                return
+            
+            # Verify user is in the conversation
+            participant = db.query(ConversationParticipant).filter(
+                ConversationParticipant.CPConversationID == conv_uuid,
+                ConversationParticipant.CPUserID == sender_id
+            ).first()
+            if not participant:
+                await sio.emit('error', {'message': 'User not in conversation'}, room=sid)
+                if db:
+                    db.close()
+                return
+            
+            # Use file_url if no text content was provided
+            message_content = content if content else file_url
+            
+            # CREATE MESSAGE
             message = Message(
-                ConversationID=conv_uuid,
+                MessageID=str(uuid.uuid4()),
+                MConversationID=conv_uuid,
                 SenderID=sender_id,
-                Content=file_url if file_url else content,
-                SentAt=datetime.now(),
+                MContent=message_content,
+                SentAt=datetime.utcnow(),
                 IsRead=False
             )
+            
             db.add(message)
-            db.flush()  # To get the generated UUID
-            
-            conv = db.query(Conversation).filter(Conversation.ConversationID == conv_uuid).first()
-            if conv:
-                conv.LastMessageID = message.MessageID
-            
             db.commit()
+            db.refresh(message)
             
+            print(f"✅ Message created with content: {message_content[:50]}...")
+            
+            # Prepare response
             message_data = {
-                "MessageID": str(message.MessageID),
-                "ConversationID": conversation_id,
-                "SenderID": sender_id,
-                "Content": content,
-                "SentAt": datetime.now().isoformat(),
-                "IsRead": False,
-                "FileURL": file_url
+                'MessageID': str(message.MessageID),
+                'MConversationID': str(message.MConversationID),
+                'SenderID': message.SenderID,
+                'MContent': message.MContent,
+                'SentAt': message.SentAt.isoformat() if message.SentAt else None,
+                'IsRead': message.IsRead,
+                'FileURL': file_url if file_url else (message.MContent if isinstance(message.MContent, str) and message.MContent.startswith('/files/') else None)
             }
             
-            await sio.emit('new_message', message_data, room=f"conv_{conversation_id}")
-            
-            participants = db.query(ConversationParticipant).filter(
+            participant_records = db.query(ConversationParticipant).filter(
                 ConversationParticipant.CPConversationID == conv_uuid
             ).all()
+
+            participant_ids = [str(participant.CPUserID) for participant in participant_records]
+            for room_name in get_message_rooms(str(conv_uuid), participant_ids):
+                await sio.emit('new_message', message_data, room=room_name)
+
+            await sio.emit('message_sent', {'success': True, 'message': message_data}, room=sid)
+
+            # Update conversation timestamp if column exists
+            try:
+                conversation.LastMessageID = message.MessageID
+                db.commit()
+            except Exception:
+                db.rollback()
             
-            for participant in participants:
-                if participant.CPUserID != sender_id:
-                    await sio.emit('message_notification', {
-                        "ConversationID": conversation_id,
-                        "MessageID": str(message.MessageID),
-                        "SenderID": sender_id,
-                        "Preview": content[:50] if content else "File"
-                    }, room=f"user_{participant.CPUserID}")
-            
+        except Exception as e:
+            print(f"❌ Error in send_message: {str(e)}")
+            import traceback
+            traceback.print_exc()
+            await sio.emit('error', {'message': f'Failed to send message: {str(e)}'}, room=sid)
+            if db:
+                db.rollback()
         finally:
-            db.close()
-    
+            if db:
+                db.close()
+ ###########################################################################   
     @sio.event
     async def typing(sid, data):
         conversation_id = data.get('conversation_id')

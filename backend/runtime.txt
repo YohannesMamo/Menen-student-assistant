@@ -1,2 +1,1 @@
-# Create runtime.txt in your backend folder
-echo "python-3.11" > runtime.txt
+python-3.12
